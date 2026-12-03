@@ -264,18 +264,19 @@ local term_bg_group = vim.api.nvim_create_augroup("TerminalBackgroundSync", { cl
 local send_terminal_sequence = function(sequence)
     if vim.api.nvim_ui_send then
         vim.api.nvim_ui_send(sequence)
-        return
+        return true
     end
 
-    if compat.uv.guess_handle(1) ~= "tty" then return end
+    if compat.uv.guess_handle(1) ~= "tty" then return false end
 
     for _, ui in ipairs(vim.api.nvim_list_uis()) do
         if ui.chan == 1 and ui.stdout_tty then
-            io.write(sequence)
-            io.flush()
-            return
+            if not io.write(sequence) then return false end
+            return io.flush() == true
         end
     end
+
+    return false
 end
 
 vim.api.nvim_create_autocmd({ "UIEnter", "ColorScheme" }, {
@@ -286,7 +287,9 @@ vim.api.nvim_create_autocmd({ "UIEnter", "ColorScheme" }, {
 
         if normal_hl.bg then
             -- OSC 11: Set terminal background color
-            send_terminal_sequence(string.format("\027]11;#%06x\027\\", normal_hl.bg))
+            if send_terminal_sequence(string.format("\027]11;#%06x\027\\", normal_hl.bg)) then
+                vim.g.ceras_terminal_background_requested = true
+            end
         end
     end,
 })
@@ -295,8 +298,12 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
     group = term_bg_group,
     desc = "Reset terminal emulator window background to its default theme configuration upon exit",
     callback = function()
+        if vim.g.ceras_terminal_background_requested ~= true then return end
+
         -- OSC 111: Reset terminal background color
-        send_terminal_sequence("\027]111\027\\")
+        if send_terminal_sequence("\027]111\027\\") then
+            vim.g.ceras_terminal_background_requested = nil
+        end
     end,
 })
 
