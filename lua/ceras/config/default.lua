@@ -5,6 +5,9 @@ return {
         default_mode = "auto",
         parent_directory = platform.is_windows and "~/Workspace" or "~/workspace",
     },
+    plugin = {
+        external = {},
+    },
     experimental = {
         ui2 = true,
     },
