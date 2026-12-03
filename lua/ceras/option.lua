@@ -1,3 +1,5 @@
+local compat = require("ceras.environment.compat")
+
 -- Disable unused providers
 vim.g.loaded_node_provider = 0
 vim.g.loaded_perl_provider = 0
@@ -80,7 +82,29 @@ vim.opt.virtualedit = "block"
 vim.opt.iskeyword:append("-")
 
 -- System clipboard integration
-vim.opt.clipboard:append("unnamedplus")
+local is_ssh = vim.env.SSH_CONNECTION ~= nil
+
+if is_ssh then
+    local has_ssh_terminal = vim.env.SSH_TTY ~= nil
+
+    if has_ssh_terminal and compat.has("0.10") and vim.g.clipboard == nil then
+        local osc52 = require("vim.ui.clipboard.osc52")
+
+        vim.g.clipboard = {
+            name = "OSC 52",
+            copy = {
+                ["+"] = osc52.copy("+"),
+                ["*"] = osc52.copy("*"),
+            },
+            paste = {
+                ["+"] = osc52.paste("+"),
+                ["*"] = osc52.paste("*"),
+            },
+        }
+    end
+elseif vim.fn.has("clipboard") == 1 then
+    vim.opt.clipboard:append("unnamedplus")
+end
 
 -- Folding
 vim.opt.foldmethod = "manual"
