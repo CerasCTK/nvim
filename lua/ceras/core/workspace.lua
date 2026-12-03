@@ -1,5 +1,4 @@
 local compat = require("ceras.environment.compat")
-local platform = require("ceras.environment.platform")
 local config = require("ceras.config")
 
 local M = {}
@@ -56,12 +55,7 @@ M.find_project_root = function(bufnr)
 
     local config_path = vim.fs.normalize(vim.fn.stdpath("config"))
 
-    local parent_paths = { "~/.config" }
-    if platform.is_windows then
-        table.insert(parent_paths, "~/Workspace")
-    else
-        table.insert(parent_paths, "~/workspace")
-    end
+    local parent_paths = { "~/.config", config.workspace.parent_directory }
 
     for index, path in ipairs(parent_paths) do
         parent_paths[index] = vim.fs.normalize(path)
