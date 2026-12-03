@@ -161,17 +161,20 @@ vim.api.nvim_create_autocmd({ "BufWinEnter", "FileType" }, {
         local windows = vim.fn.win_findbuf(bufnr)
 
         for _, winid in ipairs(windows) do
-            local options = vim.wo[winid][0]
+            local opts = { win = winid, scope = "local" }
 
-            local has_default_folding = options.foldmethod == "manual" and options.foldexpr == "0"
-            local has_treesitter_folding = options.foldmethod == "expr" and options.foldexpr == treesitter_foldexpr
+            local foldmethod = vim.api.nvim_get_option_value("foldmethod", opts)
+            local foldexpr = vim.api.nvim_get_option_value("foldexpr", opts)
+
+            local has_default_folding = foldmethod == "manual" and foldexpr == "0"
+            local has_treesitter_folding = foldmethod == "expr" and foldexpr == treesitter_foldexpr
 
             if lang and has_default_folding then
-                options.foldexpr = treesitter_foldexpr
-                options.foldmethod = "expr"
+                vim.api.nvim_set_option_value("foldexpr", treesitter_foldexpr, opts)
+                vim.api.nvim_set_option_value("foldmethod", "expr", opts)
             elseif not lang and has_treesitter_folding then
-                options.foldmethod = "manual"
-                options.foldexpr = "0"
+                vim.api.nvim_set_option_value("foldmethod", "manual", opts)
+                vim.api.nvim_set_option_value("foldexpr", "0", opts)
             end
         end
     end,
