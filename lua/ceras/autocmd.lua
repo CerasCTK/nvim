@@ -267,6 +267,8 @@ local send_terminal_sequence = function(sequence)
         return
     end
 
+    if compat.uv.guess_handle(1) ~= "tty" then return end
+
     for _, ui in ipairs(vim.api.nvim_list_uis()) do
         if ui.chan == 1 and ui.stdout_tty then
             io.write(sequence)
