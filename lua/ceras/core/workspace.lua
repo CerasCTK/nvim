@@ -149,7 +149,10 @@ M.update = function(bufnr)
         return nil, "Workspace directory does not exist"
     end
 
-    vim.cmd.lcd(root)
+    vim.cmd.lcd({
+        args = { root },
+        magic = { file = false },
+    })
 
     return root
 end
