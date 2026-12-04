@@ -2,6 +2,7 @@
 setlocal EnableExtensions DisableDelayedExpansion
 
 set "manifest=%~dp0tools.txt"
+set "has_entries=0"
 set "has_missing=0"
 
 if not exist "%manifest%" (
@@ -20,9 +21,16 @@ for /f "usebackq eol=# tokens=1-5,*" %%A in ("%manifest%") do (
         exit /b 1
     )
 
+    set "has_entries=1"
+
     call :check_tool "%%A" "%%B"
 
     if errorlevel 1 set "has_missing=1"
+)
+
+if "%has_entries%"=="0" (
+    1>&2 echo [ERROR] Tool manifest contains no requirements.
+    exit /b 1
 )
 
 exit /b %has_missing%
