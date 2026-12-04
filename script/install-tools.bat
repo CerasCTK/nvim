@@ -1,6 +1,9 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 
+rem Prevent an inherited variable from masking CMD's dynamic ERRORLEVEL.
+set "ERRORLEVEL="
+
 set "manifest=%~dp0tools.txt"
 set "has_entries=0"
 set "has_missing=0"
@@ -42,10 +45,10 @@ if "%has_entries%"=="0" (
     exit /b 1
 )
 
-if "%has_installable_missing%"=="0" exit /b %has_missing%
+if "%has_installable_missing%"=="0" goto :summary
 
 call :check_winget
-if errorlevel 1 exit /b 1
+if errorlevel 1 goto :summary
 
 set "has_missing=0"
 
@@ -53,6 +56,15 @@ for /f "usebackq eol=# tokens=1-5" %%A in ("%manifest%") do (
     call :ensure_tool "%%A" "%%B" "%%D"
 
     if errorlevel 1 set "has_missing=1"
+)
+
+:summary
+echo.
+
+if "%has_missing%"=="0" (
+    echo [INFO] All required executables are available in PATH.
+) else (
+    1>&2 echo [WARN] One or more tool requirements remain unresolved.
 )
 
 exit /b %has_missing%
@@ -72,7 +84,7 @@ for %%X in (%executables:,= %) do (
     )
 )
 
-echo [MISSING] %requirement%
+echo [INFO] Missing %requirement%
 exit /b 1
 
 :check_winget
