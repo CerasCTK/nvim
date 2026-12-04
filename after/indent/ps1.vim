@@ -23,6 +23,9 @@ function! s:GetPowerShellIndent() abort
     return amount
 endfunction
 
+" Smartindent prevents shifting lines starting with # even with `indentexpr`.
+setlocal nosmartindent
+
 " PowerShell statements do not require trailing semicolons.
 " Disable C-style continuation indentation.
 setlocal cinoptions+=+0
