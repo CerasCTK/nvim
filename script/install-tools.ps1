@@ -14,6 +14,21 @@ function Find-Tool {
     return $null
 }
 
+function Test-WinGet {
+    param(
+        [string]$Path
+    )
+
+    $ErrorActionPreference = 'Stop'
+
+    try {
+        & $Path --version *> $null
+        return ($LASTEXITCODE -eq 0)
+    } catch {
+        return $false
+    }
+}
+
 $manifest = Join-Path $PSScriptRoot 'tools.txt'
 if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) {
     [Console]::Error.WriteLine('[ERROR] Tool manifest not found.')
@@ -61,6 +76,7 @@ if ($requirements.Count -eq 0) {
 }
 
 $hasMissing = $false
+$hasInstallableMissing = $false
 
 foreach ($requirement in $requirements) {
     $path = Find-Tool -Executables $requirement.Executables
@@ -70,6 +86,24 @@ foreach ($requirement in $requirements) {
     } else {
         Write-Output "[INFO] Missing $($requirement.Name)"
         $hasMissing = $true
+
+        if ($requirement.PackageId -eq '-') {
+            Write-Output "[INFO] $($requirement.Name) requires manual installation."
+        } else {
+            $hasInstallableMissing = $true
+        }
+    }
+}
+
+if ($hasInstallableMissing) {
+    $wingetPath = Find-Tool -Executables 'winget'
+
+    if (-not $wingetPath) {
+        [Console]::Error.WriteLine('[WARN] WinGet not found in PATH.')
+    } elseif (-not (Test-WinGet -Path $wingetPath)) {
+        [Console]::Error.WriteLine('[WARN] WinGet could not be executed.')
+    } else {
+        Write-Output '[INFO] WinGet is available.'
     }
 }
 
