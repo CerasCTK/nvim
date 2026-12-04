@@ -95,20 +95,94 @@ foreach ($requirement in $requirements) {
     }
 }
 
-if ($hasInstallableMissing) {
-    $wingetPath = Find-Tool -Executables 'winget'
-
-    if (-not $wingetPath) {
-        [Console]::Error.WriteLine('[WARN] WinGet not found in PATH.')
-    } elseif (-not (Test-WinGet -Path $wingetPath)) {
-        [Console]::Error.WriteLine('[WARN] WinGet could not be executed.')
-    } else {
-        Write-Output '[INFO] WinGet is available.'
-    }
+if (-not $hasInstallableMissing) {
+    exit ([int]$hasMissing)
 }
 
-if ($hasMissing) {
+$wingetPath = Find-Tool -Executables 'winget'
+
+if (-not $wingetPath) {
+    [Console]::Error.WriteLine('[WARN] WinGet not found in PATH.')
     exit 1
 }
 
-exit 0
+if (-not (Test-WinGet -Path $wingetPath)) {
+    [Console]::Error.WriteLine('[WARN] WinGet could not be executed.')
+    exit 1
+}
+
+Write-Output '[INFO] WinGet is available.'
+
+$ErrorActionPreference = 'Stop'
+
+# Handle native exit codes explicitly instead of treating them as PowerShell errors.
+$PSNativeCommandUseErrorActionPreference = $false
+
+$hasMissing = $false
+
+foreach ($requirement in $requirements) {
+    $path = Find-Tool -Executables $requirement.Executables
+
+    if ($path) {
+        continue
+    }
+
+    $packageId = $requirement.PackageId
+
+    if ($packageId -eq '-') {
+        $hasMissing = $true
+        continue
+    }
+
+    try {
+        & $wingetPath list --id $packageId --exact --source winget
+        $wingetResult = $LASTEXITCODE
+    } catch {
+        [Console]::Error.WriteLine("[ERROR] Failed to check $packageId. $($_.Exception.Message)")
+        $hasMissing = $true
+        continue
+    }
+
+    if ($wingetResult -eq 0) {
+        [Console]::Error.WriteLine("[WARN] $packageId is already installed. Check PATH.")
+        $hasMissing = $true
+        continue
+    }
+
+    # 0x8A150014 (-1978335212): APPINSTALLER_CLI_ERROR_NO_APPLICATIONS_FOUND
+    # Only proceed with installation when no matching installed package is found.
+    if ($wingetResult -ne -1978335212) {
+        [Console]::Error.WriteLine("[ERROR] Failed to check $packageId. Exit code: $wingetResult")
+        $hasMissing = $true
+        continue
+    }
+
+    Write-Output "[INFO] Install $packageId..."
+
+    try {
+        & $wingetPath install --id $packageId --exact --source winget --no-upgrade
+        $wingetResult = $LASTEXITCODE
+    } catch {
+        [Console]::Error.WriteLine("[ERROR] Failed to install $packageId. $($_.Exception.Message)")
+        $hasMissing = $true
+        continue
+    }
+
+    if ($wingetResult -ne 0) {
+        [Console]::Error.WriteLine("[ERROR] Failed to install $packageId. Exit code: $wingetResult")
+        $hasMissing = $true
+        continue
+    }
+
+    $path = Find-Tool -Executables $requirement.Executables
+
+    if ($path) {
+        Write-Output "[INFO] $($requirement.Name): $path"
+    } else {
+        Write-Output "[INFO] Missing $($requirement.Name)"
+        [Console]::Error.WriteLine('[WARN] Executable unavailable. Restart the terminal and check PATH.')
+        $hasMissing = $true
+    }
+}
+
+exit ([int]$hasMissing)
