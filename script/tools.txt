@@ -1,0 +1,6 @@
+# Requirement   Windows         Linux           WinGet                              Pacman
+git             git             git             Git.Git                             git
+tree-sitter     tree-sitter     tree-sitter     tree-sitter.tree-sitter-cli         tree-sitter-cli
+c-compiler      gcc,clang,cl    cc,gcc,clang    BrechtSanders.WinLibs.POSIX.UCRT    gcc
+curl            curl            curl            cURL.cURL                           curl
+tar             tar             tar             -                                   tar
