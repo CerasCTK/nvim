@@ -42,7 +42,18 @@ if "%has_entries%"=="0" (
     exit /b 1
 )
 
-if "%has_installable_missing%"=="1" call :check_winget
+if "%has_installable_missing%"=="0" exit /b %has_missing%
+
+call :check_winget
+if errorlevel 1 exit /b 1
+
+set "has_missing=0"
+
+for /f "usebackq eol=# tokens=1-5" %%A in ("%manifest%") do (
+    call :ensure_tool "%%A" "%%B" "%%D"
+
+    if errorlevel 1 set "has_missing=1"
+)
 
 exit /b %has_missing%
 
@@ -65,8 +76,6 @@ echo [MISSING] %requirement%
 exit /b 1
 
 :check_winget
-setlocal
-
 for %%X in (winget.exe) do set "winget_path=%%~$PATH:X"
 
 if not defined winget_path (
@@ -80,4 +89,50 @@ if not defined winget_path (
 )
 
 echo [INFO] WinGet is available.
+exit /b 0
+
+:ensure_tool
+setlocal
+
+set "requirement=%~1"
+set "executables=%~2"
+set "package_id=%~3"
+
+call :check_tool "%requirement%" "%executables%" >nul
+if not errorlevel 1 exit /b 0
+
+if "%package_id"=="-" exit /b 1
+
+"%winget_path%" list --id "%package_id%" --exact --source winget
+
+set "winget_result=%ERRORLEVEL%"
+
+if "%winget_result%"=="0" (
+    1>&2 echo [WARN] %package_id% is already installed. Check PATH.
+    exit /b 1
+)
+
+rem 0x8A150014 (-1978335212): APPINSTALLER_CLI_ERROR_NO_APPLICATIONS_FOUND
+rem Only proceed with installation when no matching installed package is found.
+if not "%winget_result%"=="-1978335212" (
+    1>&2 echo [ERROR] Failed to check %package_id%. Exit code: %winget_result%
+    exit /b 1
+)
+
+echo [INFO] Install %package_id%...
+
+"%winget_path%" install --id "%package_id%" --exact --source winget --no-upgrade
+set "winget_result=%ERRORLEVEL%"
+
+if not "%winget_result%"=="0" (
+    1>&2 echo [ERROR] Failed to install %package_id%. Exit code: %winget_result%
+    exit /b 1
+)
+
+call :check_tool "%requirement%" "%executables%"
+if errorlevel 1 (
+    1>&2 echo [WARN] Executable unavailable. Restart the terminal and check PATH.
+    exit /b 1
+)
+
 exit /b 0
