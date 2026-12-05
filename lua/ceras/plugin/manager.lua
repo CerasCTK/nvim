@@ -1,10 +1,12 @@
 local M = {}
 
 local package_path = vim.fn.stdpath("data") .. "/site"
+local pack_path = package_path .. "/pack/core/opt"
 local deps_path = package_path .. "/pack/deps/opt"
 local manager_path = package_path .. "/pack/ceras/opt/mini.deps"
 
 local deps
+local pack_plugins
 
 local setup_deps = function(install)
     local ok, result = pcall(function()
@@ -60,13 +62,66 @@ local get_deps_spec = function(spec)
     }
 end
 
+local get_pack_spec = function(spec)
+    return {
+        src = spec.src,
+        name = spec.name,
+        version = spec.version,
+    }
+end
+
+local get_pack_plugins = function()
+    local lock_path = vim.fn.stdpath("config") .. "/nvim-pack-lock.json"
+
+    if vim.fn.filereadable(lock_path) == 0 then return end
+    if vim.fn.isdirectory(pack_path) == 0 then return end
+
+    local lock = vim.json.decode(table.concat(vim.fn.readfile(lock_path), "\n"))
+
+    if type(lock) ~= "table" or type(lock.plugins) ~= "table" then return end
+
+    for name, plugin in pairs(lock.plugins) do
+        if type(name) ~= "string" or type(plugin) ~= "table" then return end
+        if type(plugin.src) ~= "string" or type(plugin.rev) ~= "string" then return end
+        if vim.fn.isdirectory(pack_path .. "/" .. name) == 0 then return end
+    end
+
+    for name, kind in vim.fs.dir(pack_path) do
+        if kind ~= "directory" or not lock.plugins[name] then return end
+    end
+
+    return lock.plugins
+end
+
 M.setup = function()
-    if vim.pack then return end
+    if vim.pack then
+        local ok, result = pcall(get_pack_plugins)
+
+        if ok then
+            pack_plugins = result
+        else
+            vim.notify(tostring(result), vim.log.levels.WARN)
+        end
+
+        return
+    end
 
     deps = setup_deps(false)
 end
 
 M.load = function(spec)
+    local registered = pack_plugins and pack_plugins[spec.name]
+
+    if registered and spec.src == registered.src then
+        local ok, err = pcall(vim.pack.add, {
+            get_pack_spec(spec),
+        }, { load = false })
+
+        if ok then return true end
+
+        vim.notify(tostring(err), vim.log.levels.WARN)
+    end
+
     local is_managed = deps and vim.fn.isdirectory(deps_path .. "/" .. spec.name) == 1
 
     if is_managed then
@@ -94,11 +149,7 @@ M.install = function(plugins)
         local pack_specs = {}
 
         for _, spec in ipairs(specs) do
-            table.insert(pack_specs, {
-                src = spec.src,
-                name = spec.name,
-                version = spec.version,
-            })
+            table.insert(pack_specs, get_pack_spec(spec))
         end
 
         local ok, err = pcall(vim.pack.add, pack_specs, {
