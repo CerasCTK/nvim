@@ -1,4 +1,5 @@
 local platform = require("ceras.environment.platform")
+local compat = require("ceras.environment.compat")
 
 return {
     workspace = {
@@ -6,7 +7,13 @@ return {
         parent_directory = platform.is_windows and "~/Workspace" or "~/workspace",
     },
     plugin = {
-        external = {},
+        external = {
+            {
+                src = "https://github.com/nvim-treesitter/nvim-treesitter",
+                version = "main",
+                enabled = compat.has("0.12"),
+            },
+        },
     },
     experimental = {
         ui2 = true,
