@@ -1,0 +1,24 @@
+-- Copy this file to custom.config.lua and uncomment the settings you want to override.
+-- Custom configuration is optional and excluded from version control.
+return {
+    workspace = {
+        -- Supported modes: auto, git, file, manual.
+        -- default_mode = "auto",
+
+        -- Direct children of these directories are treated as project roots.
+        -- projects_directories = {
+        --     "~/Workspace",
+        --     "~/Projects",
+        --     "D:/Projects",
+        -- },
+
+        -- Legacy single-directory setting (still supported).
+        -- Prefer projects_directories for new configurations.
+        -- Ignored when projects_directories is explicitly set to a list.
+        -- projects_directory = "~/Workspace",
+    },
+    experimental = {
+        -- Enable the experimental UI2 on supported Neovim versions.
+        -- ui2 = true,
+    },
+}
