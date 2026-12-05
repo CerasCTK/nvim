@@ -12,6 +12,7 @@ return {
                 src = "https://github.com/nvim-treesitter/nvim-treesitter",
                 version = "main",
                 enabled = compat.has("0.12"),
+                config = "treesitter",
             },
         },
     },
