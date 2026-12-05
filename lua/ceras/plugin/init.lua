@@ -42,8 +42,6 @@ end
 
 require("ceras.plugin.builtin")
 
-manager.setup()
-
 local plugins = {}
 
 for _, plugin in ipairs(config.plugin.external) do
@@ -51,12 +49,11 @@ for _, plugin in ipairs(config.plugin.external) do
 
     if spec then
         table.insert(plugins, spec)
-        load_plugin(spec)
     end
 end
 
-vim.api.nvim_create_user_command("PluginInstall", function()
-    manager.install(plugins)
-end, {
-    desc = "Install configured external plugins",
-})
+manager.setup(plugins)
+
+for _, spec in ipairs(plugins) do
+    load_plugin(spec)
+end
