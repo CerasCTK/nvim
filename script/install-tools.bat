@@ -113,7 +113,7 @@ set "package_id=%~3"
 call :check_tool "%requirement%" "%executables%" >nul
 if not errorlevel 1 exit /b 0
 
-if "%package_id"=="-" exit /b 1
+if "%package_id%"=="-" exit /b 1
 
 "%winget_path%" list --id "%package_id%" --exact --source winget
 
