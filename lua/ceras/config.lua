@@ -10,6 +10,8 @@ local config = {
         -- projects_directory = nil,
     },
     plugin = {
+        -- Supported modes: native, offline, online.
+        mode = "online",
         external = {
             {
                 src = "https://github.com/nvim-treesitter/nvim-treesitter",

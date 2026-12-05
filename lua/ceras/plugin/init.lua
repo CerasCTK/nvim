@@ -1,4 +1,16 @@
 local config = require("ceras.config")
+
+require("ceras.plugin.builtin")
+
+local mode = config.plugin.mode
+
+if mode ~= "native" and mode ~= "offline" and mode ~= "online" then
+    vim.notify("Invalid plugin mode: " .. tostring(mode) .. ". Falling back to native.", vim.log.levels.WARN, { title = "Plugins" })
+    return
+end
+
+if mode == "native" then return end
+
 local manager = require("ceras.plugin.manager")
 
 local normalize_plugin = function(plugin)
@@ -23,7 +35,7 @@ local normalize_plugin = function(plugin)
 end
 
 local load_plugin = function(spec)
-    local ok, err = manager.load(spec)
+    local ok, err = manager.load(spec, mode)
 
     if not ok then
         vim.notify(tostring(err), vim.log.levels.WARN)
@@ -40,8 +52,6 @@ local load_plugin = function(spec)
     end
 end
 
-require("ceras.plugin.builtin")
-
 local plugins = {}
 
 for _, plugin in ipairs(config.plugin.external) do
@@ -52,7 +62,9 @@ for _, plugin in ipairs(config.plugin.external) do
     end
 end
 
-manager.setup(plugins)
+if mode == "online" then
+    manager.setup(plugins)
+end
 
 for _, spec in ipairs(plugins) do
     load_plugin(spec)

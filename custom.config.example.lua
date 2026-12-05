@@ -17,6 +17,12 @@ return {
         -- Ignored when projects_directories is explicitly set to a list.
         -- projects_directory = "~/Workspace",
     },
+    plugin = {
+        -- native: Skip managed external plugins.
+        -- offline: Load installed external plugins without installing new ones.
+        -- online: Allow plugin managers to install and load external plugins.
+        -- mode = "online",
+    },
     experimental = {
         -- Enable the experimental UI2 on supported Neovim versions.
         -- ui2 = true,

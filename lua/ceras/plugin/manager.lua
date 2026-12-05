@@ -81,8 +81,8 @@ M.setup = function(plugins)
     deps = setup_deps(false)
 end
 
-M.load = function(spec)
-    if spec.src and (vim.pack or deps) then
+M.load = function(spec, mode)
+    if mode == "online" and spec.src and (vim.pack or deps) then
         local is_ok, result = pcall(function()
             if vim.pack then
                 vim.pack.add({ get_pack_spec(spec) }, { load = false })
