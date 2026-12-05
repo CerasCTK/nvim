@@ -3,9 +3,11 @@ local compat = require("ceras.environment.compat")
 local config = {
     workspace = {
         default_mode = "auto",
-        -- Direct children of this directory are treated as project roots.
+        -- Direct children of these directories are treated as project roots.
         -- Set this in custom.config.lua if needed.
-        projects_directory = nil,
+        -- The `projects_directory` setting is still supported.
+        projects_directories = nil,
+        -- projects_directory = nil,
     },
     plugin = {
         external = {
