@@ -55,10 +55,10 @@ M.find_project_root = function(bufnr)
 
     local config_path = vim.fs.normalize(vim.fn.stdpath("config"))
 
-    local parent_paths = { "~/.config", config.workspace.parent_directory }
+    local parent_paths = { vim.fs.normalize("~/.config") }
 
-    for index, path in ipairs(parent_paths) do
-        parent_paths[index] = vim.fs.normalize(path)
+    if config.workspace.projects_directory then
+        table.insert(parent_paths, vim.fs.normalize(config.workspace.projects_directory))
     end
 
     return find_root(bufnr, function(path)

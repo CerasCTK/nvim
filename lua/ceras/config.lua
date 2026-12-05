@@ -1,10 +1,11 @@
-local platform = require("ceras.environment.platform")
 local compat = require("ceras.environment.compat")
 
 local config = {
     workspace = {
         default_mode = "auto",
-        parent_directory = platform.is_windows and "~/Workspace" or "~/workspace",
+        -- Direct children of this directory are treated as project roots.
+        -- Set this in custom.config.lua if needed.
+        projects_directory = nil,
     },
     plugin = {
         external = {
