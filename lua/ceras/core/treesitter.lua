@@ -46,7 +46,10 @@ M.get_adjacent_captured_nodes = function(bufnr, query_type, capture_name, is_for
     end
 
     -- Find the nearest captured ancestor of the node under the cursor.
-    while current_node and not captured_nodes[current_node:id()] do
+    while current_node do
+        if current_node:extra() then return end
+        if captured_nodes[current_node:id()] then break end
+
         current_node = current_node:parent()
     end
     if not current_node then return end
@@ -59,7 +62,8 @@ M.get_adjacent_captured_nodes = function(bufnr, query_type, capture_name, is_for
         adjacent_node = current_node:prev_named_sibling()
     end
 
-    if not adjacent_node or not captured_nodes[adjacent_node:id()] then return end
+    if not adjacent_node or adjacent_node:extra() then return end
+    if not captured_nodes[adjacent_node:id()] then return end
 
     return current_node, adjacent_node
 end
