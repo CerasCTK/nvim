@@ -28,6 +28,19 @@ local selections = {
     { prefix = "a", scope = "outer" },
 }
 
+local swap_parameter = function(bufnr, is_forward)
+    local current_node, adjacent_node = treesitter.get_adjacent_captured_nodes(
+        bufnr, query_type, "parameter.inner", is_forward)
+
+    if not current_node or not adjacent_node then return end
+
+    if is_forward then
+        treesitter.swap_nodes(bufnr, current_node, adjacent_node)
+    else
+        treesitter.swap_nodes(bufnr, adjacent_node, current_node)
+    end
+end
+
 local attach_keymaps = function(bufnr)
     local lang, reason = treesitter.get_supported_language(bufnr, query_type)
     local filetype = vim.bo[bufnr].filetype
@@ -54,13 +67,13 @@ local attach_keymaps = function(bufnr)
 
         if vim.tbl_contains(captures, "parameter.inner") then
             set_keymaps({ "n" }, "<leader>an", function()
-                require("nvim-treesitter-textobjects.swap").swap_next("@parameter.inner", query_type)
+                swap_parameter(bufnr, true)
             end, {
                 desc = "Swap with next parameter",
             }, true)
 
             set_keymaps({ "n" }, "<leader>ap", function()
-                require("nvim-treesitter-textobjects.swap").swap_previous("@parameter.inner", query_type)
+                swap_parameter(bufnr, false)
             end, {
                 desc = "Swap with previous parameter",
             }, true)
