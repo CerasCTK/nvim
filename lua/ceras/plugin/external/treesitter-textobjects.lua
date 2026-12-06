@@ -52,6 +52,20 @@ local attach_keymaps = function(bufnr)
             end
         end
 
+        if vim.tbl_contains(captures, "parameter.inner") then
+            set_keymaps({ "n" }, "<leader>an", function()
+                require("nvim-treesitter-textobjects.swap").swap_next("@parameter.inner", query_type)
+            end, {
+                desc = "Swap with next parameter",
+            }, true)
+
+            set_keymaps({ "n" }, "<leader>ap", function()
+                require("nvim-treesitter-textobjects.swap").swap_previous("@parameter.inner", query_type)
+            end, {
+                desc = "Swap with previous parameter",
+            }, true)
+        end
+
         for _, object in ipairs(objects) do
             local move_capture = object.name .. "." .. object.move_scope
 
