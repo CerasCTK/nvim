@@ -48,6 +48,19 @@ local swap_parameter = function(bufnr, is_forward)
     vim.api.nvim_win_set_cursor(0, cursor_position)
 end
 
+local make_swap_repeatable = function(is_forward)
+    _G.ceras_swap_parameter = function()
+        swap_parameter(vim.api.nvim_get_current_buf(), is_forward)
+    end
+
+    -- Keep the operator function available for native dot-repeat.
+    vim.go.operatorfunc = "v:lua.ceras_swap_parameter"
+
+    -- Use a minimal motion to trigger the operator for native dot-repeat.
+    -- Tree-sitter determines the actual range to swap.
+    return "g@l"
+end
+
 local attach_keymaps = function(bufnr)
     local lang, reason = treesitter.get_supported_language(bufnr, query_type)
     local filetype = vim.bo[bufnr].filetype
@@ -74,14 +87,16 @@ local attach_keymaps = function(bufnr)
 
         if vim.tbl_contains(captures, "parameter.inner") then
             set_keymaps({ "n" }, "<leader>an", function()
-                swap_parameter(bufnr, true)
+                return make_swap_repeatable(true)
             end, {
+                expr = true,
                 desc = "Swap with next parameter",
             }, true)
 
             set_keymaps({ "n" }, "<leader>ap", function()
-                swap_parameter(bufnr, false)
+                return make_swap_repeatable(false)
             end, {
+                expr = true,
                 desc = "Swap with previous parameter",
             }, true)
         end
