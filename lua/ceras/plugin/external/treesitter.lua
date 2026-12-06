@@ -50,5 +50,14 @@ vim.api.nvim_create_autocmd("FileType", {
         if not treesitter.get_supported_language(bufnr, "indents") then return end
 
         vim.bo[bufnr].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+
+        local previous_cleanup = vim.b[bufnr].undo_indent
+        local cleanup = "setlocal indentexpr<"
+
+        if previous_cleanup and previous_cleanup ~= "" then
+            cleanup = cleanup .. "|" .. previous_cleanup
+        end
+
+        vim.b[bufnr].undo_indent = cleanup
     end,
 })
