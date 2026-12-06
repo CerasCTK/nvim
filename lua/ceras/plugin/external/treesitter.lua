@@ -45,6 +45,7 @@ vim.api.nvim_create_autocmd("FileType", {
     callback = function(args)
         local bufnr = args.buf
 
+        if vim.bo[bufnr].equalprg ~= "" or vim.go.equalprg ~= "" then return end
         if not is_native_indentexpr(bufnr) then return end
         if not treesitter.get_supported_language(bufnr, "indents") then return end
 
