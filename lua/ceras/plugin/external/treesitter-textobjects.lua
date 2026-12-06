@@ -34,11 +34,18 @@ local swap_parameter = function(bufnr, is_forward)
 
     if not current_node or not adjacent_node then return end
 
+    local is_swapped, swapped_positions
+
     if is_forward then
-        treesitter.swap_nodes(bufnr, current_node, adjacent_node)
+        is_swapped, swapped_positions = treesitter.swap_nodes(bufnr, current_node, adjacent_node)
     else
-        treesitter.swap_nodes(bufnr, adjacent_node, current_node)
+        is_swapped, swapped_positions = treesitter.swap_nodes(bufnr, adjacent_node, current_node)
     end
+
+    if not is_swapped then return end
+
+    local cursor_position = is_forward and swapped_positions.first_node or swapped_positions.second_node
+    vim.api.nvim_win_set_cursor(0, cursor_position)
 end
 
 local attach_keymaps = function(bufnr)

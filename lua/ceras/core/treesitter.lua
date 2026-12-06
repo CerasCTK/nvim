@@ -84,13 +84,30 @@ M.swap_nodes = function(bufnr, first_node, second_node)
     local separator_text = vim.api.nvim_buf_get_text(bufnr,
         first_end_row, first_end_col, second_start_row, second_start_col, {})
 
-    local replacement = table.concat(second_text, "\n") .. table.concat(separator_text, "\n") .. table.concat(first_text, "\n")
+    local text_before_moved_first_node = table.concat(second_text, "\n") .. table.concat(separator_text, "\n")
+    local replacement = text_before_moved_first_node .. table.concat(first_text, "\n")
+
+    local lines_before_moved_first_node = vim.split(text_before_moved_first_node, "\n", { plain = true })
+    local line_count = #lines_before_moved_first_node
+
+    local moved_first_row = first_start_row + line_count - 1
+    local moved_first_col
+
+    -- The original column only matters when the node stays on the same line.
+    if line_count == 1 then
+        moved_first_col = first_start_col + #lines_before_moved_first_node[1]
+    else
+        moved_first_col = #lines_before_moved_first_node[line_count]
+    end
 
     vim.api.nvim_buf_set_text(bufnr,
         first_start_row, first_start_col, second_end_row, second_end_col,
         vim.split(replacement, "\n", { plain = true }))
 
-    return true
+    return true, {
+        first_node = { moved_first_row + 1, moved_first_col },
+        second_node = { first_start_row + 1, first_start_col },
+    }
 end
 
 return M
