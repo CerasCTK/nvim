@@ -161,12 +161,12 @@ local attach_keymaps = function(bufnr)
 
     if #cleanup_commands == 0 then return end
 
-    local cleanup = table.concat(cleanup_commands, " | ")
+    local cleanup = table.concat(cleanup_commands, "|")
     local previous_cleanup = vim.b[bufnr].undo_ftplugin
 
     -- Preserve existing filetype cleanup commands.
     if previous_cleanup and previous_cleanup ~= "" then
-        cleanup = previous_cleanup .. " | " .. cleanup
+        cleanup = previous_cleanup .. "|" .. cleanup
     end
 
     vim.b[bufnr].undo_ftplugin = cleanup
