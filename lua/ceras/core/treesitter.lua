@@ -37,17 +37,22 @@ M.get_adjacent_captured_nodes = function(bufnr, query_type, capture_name, is_for
     for capture_id, node, metadata in query:iter_captures(root, bufnr) do
         if query.captures[capture_id] == capture_name then
             local capture_metadata = metadata[capture_id] or {}
+            local node_id = node:id()
 
-            -- Only accept captures representing complete syntax nodes.
-            if not capture_metadata.range and not capture_metadata.offset then
-                captured_nodes[node:id()] = true
+            -- An explicit exclusion takes precedence over other captures of the same node.
+            if capture_metadata["swap.exclude"] == "true" then
+                captured_nodes[node_id] = false
+            elseif captured_nodes[node_id] ~= false
+                and not capture_metadata.range and not capture_metadata.offset
+            then
+                captured_nodes[node_id] = true
             end
         end
     end
 
     -- Find the nearest captured ancestor of the node under the cursor.
     while current_node do
-        if current_node:extra() then return end
+        if current_node:extra() or captured_nodes[current_node:id()] == false then return end
         if captured_nodes[current_node:id()] then break end
 
         current_node = current_node:parent()
