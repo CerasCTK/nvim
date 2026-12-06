@@ -65,6 +65,10 @@ M.get_adjacent_captured_nodes = function(bufnr, query_type, capture_name, is_for
     if not adjacent_node or adjacent_node:extra() then return end
     if not captured_nodes[adjacent_node:id()] then return end
 
+    -- Avoid swapping within an invalid syntax scope.
+    local parent_node = current_node:parent()
+    if not parent_node or parent_node:has_error() then return end
+
     return current_node, adjacent_node
 end
 
