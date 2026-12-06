@@ -28,6 +28,39 @@ local selections = {
     { prefix = "a", scope = "outer" },
 }
 
+local swap_parameter = function(bufnr, is_forward)
+    local current_node, adjacent_node = treesitter.get_adjacent_captured_nodes(
+        bufnr, query_type, "parameter.inner", is_forward)
+
+    if not current_node or not adjacent_node then return end
+
+    local is_swapped, swapped_positions
+
+    if is_forward then
+        is_swapped, swapped_positions = treesitter.swap_nodes(bufnr, current_node, adjacent_node)
+    else
+        is_swapped, swapped_positions = treesitter.swap_nodes(bufnr, adjacent_node, current_node)
+    end
+
+    if not is_swapped then return end
+
+    local cursor_position = is_forward and swapped_positions.first_node or swapped_positions.second_node
+    vim.api.nvim_win_set_cursor(0, cursor_position)
+end
+
+local make_swap_repeatable = function(is_forward)
+    _G.ceras_swap_parameter = function()
+        swap_parameter(vim.api.nvim_get_current_buf(), is_forward)
+    end
+
+    -- Keep the operator function available for native dot-repeat.
+    vim.go.operatorfunc = "v:lua.ceras_swap_parameter"
+
+    -- Use a minimal motion to trigger the operator for native dot-repeat.
+    -- Tree-sitter determines the actual range to swap.
+    return "g@l"
+end
+
 local attach_keymaps = function(bufnr)
     local lang, reason = treesitter.get_supported_language(bufnr, query_type)
     local filetype = vim.bo[bufnr].filetype
@@ -54,14 +87,16 @@ local attach_keymaps = function(bufnr)
 
         if vim.tbl_contains(captures, "parameter.inner") then
             set_keymaps({ "n" }, "<leader>an", function()
-                require("nvim-treesitter-textobjects.swap").swap_next("@parameter.inner", query_type)
+                return make_swap_repeatable(true)
             end, {
+                expr = true,
                 desc = "Swap with next parameter",
             }, true)
 
             set_keymaps({ "n" }, "<leader>ap", function()
-                require("nvim-treesitter-textobjects.swap").swap_previous("@parameter.inner", query_type)
+                return make_swap_repeatable(false)
             end, {
+                expr = true,
                 desc = "Swap with previous parameter",
             }, true)
         end
@@ -126,12 +161,12 @@ local attach_keymaps = function(bufnr)
 
     if #cleanup_commands == 0 then return end
 
-    local cleanup = table.concat(cleanup_commands, " | ")
+    local cleanup = table.concat(cleanup_commands, "|")
     local previous_cleanup = vim.b[bufnr].undo_ftplugin
 
     -- Preserve existing filetype cleanup commands.
     if previous_cleanup and previous_cleanup ~= "" then
-        cleanup = previous_cleanup .. " | " .. cleanup
+        cleanup = previous_cleanup .. "|" .. cleanup
     end
 
     vim.b[bufnr].undo_ftplugin = cleanup
