@@ -27,20 +27,23 @@ local selections = {
 }
 
 local attach_keymaps = function(bufnr)
-    local lang = treesitter.get_supported_language(bufnr, query_type)
-    if not lang then return end
+    local lang, reason = treesitter.get_supported_language(bufnr, query_type)
+    local filetype = vim.bo[bufnr].filetype
+    if reason == "special_buffer" or filetype == "" then return end
 
-    local query = vim.treesitter.query.get(lang, query_type)
-    if not query then return end
+    local query = lang and vim.treesitter.query.get(lang, query_type)
+    local captures = query and query.captures or {}
 
     local cleanup_commands = {}
 
     vim.api.nvim_buf_call(bufnr, function()
-        local set_keymaps = function(modes, key, rhs, opts)
+        local set_keymaps = function(modes, key, rhs, opts, only_unmapped)
             opts.buffer = bufnr
 
             for _, mode in ipairs(modes) do
-                if vim.fn.maparg(key, mode, false, true).buffer ~= 1 then
+                local mapping = vim.fn.maparg(key, mode, false, true)
+
+                if mapping.buffer ~= 1 and (not only_unmapped or next(mapping) == nil) then
                     vim.keymap.set(mode, key, rhs, opts)
                     table.insert(cleanup_commands, "silent! " .. mode .. "unmap <buffer> " .. key)
                 end
@@ -50,7 +53,7 @@ local attach_keymaps = function(bufnr)
         for _, object in ipairs(objects) do
             local move_capture = object.name .. "." .. object.move_scope
 
-            if vim.tbl_contains(query.captures, move_capture) then
+            if vim.tbl_contains(captures, move_capture) then
                 for _, motion in ipairs(motions) do
                     local key = motion.prefix .. (motion.is_end and object.key:upper() or object.key)
                     local command = string.format(
@@ -73,15 +76,33 @@ local attach_keymaps = function(bufnr)
 
             for _, selection in ipairs(selections) do
                 local capture = object.name .. "." .. selection.scope
+                local key = selection.prefix .. object.key
 
-                if vim.tbl_contains(query.captures, capture) then
-                    local key = selection.prefix .. object.key
-
+                if vim.tbl_contains(captures, capture) then
                     set_keymaps(select_modes, key, function()
                         require("nvim-treesitter-textobjects.select").select_textobject("@" .. capture, query_type)
                     end, {
                         desc = "Select " .. selection.scope .. " " .. object.name,
                     })
+                else
+                    local message = "Textobjects are unavailable for " .. filetype .. "."
+
+                    if query then
+                        message = "Textobject @" .. capture .. " is unavailable for " .. filetype .. "."
+                    end
+
+                    for _, mode in ipairs(select_modes) do
+                        set_keymaps({ mode }, key, function()
+                            vim.schedule(function()
+                                vim.notify(message, vim.log.levels.WARN, { title = "Tree-sitter textobjects" })
+                            end)
+
+                            return mode == "o" and "<Esc>" or ""
+                        end, {
+                            expr = true,
+                            desc = "Textobject unavailable: @" .. capture,
+                        }, true)
+                    end
                 end
             end
         end
