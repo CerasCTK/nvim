@@ -19,6 +19,12 @@ local config = {
                 enabled = compat.has("0.12"),
                 config = "treesitter",
             },
+            {
+                src = "https://github.com/nvim-treesitter/nvim-treesitter-textobjects",
+                version = "main",
+                enabled = compat.has("0.12"),
+                config = "treesitter-textobjects",
+            },
         },
     },
     experimental = {
