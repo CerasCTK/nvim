@@ -34,21 +34,25 @@ M.get_adjacent_captured_nodes = function(bufnr, query_type, capture_name, is_for
 
     local captured_nodes = {}
 
-    for capture_id, node, metadata in query:iter_captures(root, bufnr) do
-        if query.captures[capture_id] == capture_name then
-            local capture_metadata = metadata[capture_id] or {}
-            local node_id = node:id()
+    local collect_captured_nodes = function(target_row)
+        for capture_id, node, metadata in query:iter_captures(root, bufnr, target_row, target_row + 1) do
+            if query.captures[capture_id] == capture_name then
+                local capture_metadata = metadata[capture_id] or {}
+                local node_id = node:id()
 
-            -- An explicit exclusion takes precedence over other captures of the same node.
-            if capture_metadata["swap.exclude"] == "true" then
-                captured_nodes[node_id] = false
-            elseif captured_nodes[node_id] ~= false
-                and not capture_metadata.range and not capture_metadata.offset
-            then
-                captured_nodes[node_id] = true
+                -- An explicit exclusion takes precedence over other captures of the same node.
+                if capture_metadata["swap.exclude"] == "true" then
+                    captured_nodes[node_id] = false
+                elseif captured_nodes[node_id] ~= false
+                    and not capture_metadata.range and not capture_metadata.offset
+                then
+                    captured_nodes[node_id] = true
+                end
             end
         end
     end
+
+    collect_captured_nodes(row - 1)
 
     -- Find the nearest captured ancestor of the node under the cursor.
     while current_node do
@@ -68,7 +72,14 @@ M.get_adjacent_captured_nodes = function(bufnr, query_type, capture_name, is_for
     end
 
     if not adjacent_node or adjacent_node:extra() then return end
-    if not captured_nodes[adjacent_node:id()] then return end
+
+    -- A sibling may start on a different line from the cursor.
+    local adjacent_row = adjacent_node:start()
+    if adjacent_row ~= row - 1 then
+        collect_captured_nodes(adjacent_row)
+    end
+
+    if not captured_nodes[current_node:id()] or not captured_nodes[adjacent_node:id()] then return end
 
     -- Avoid swapping within an invalid syntax scope.
     local parent_node = current_node:parent()
