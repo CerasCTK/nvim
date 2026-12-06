@@ -15,6 +15,55 @@ M.get_supported_language = function(bufnr, query_type)
     return lang
 end
 
+M.get_adjacent_captured_nodes = function(bufnr, query_type, capture_name, is_forward)
+    if bufnr ~= vim.api.nvim_get_current_buf() then return end
+
+    local language = M.get_supported_language(bufnr, query_type)
+    if not language then return end
+
+    local query = vim.treesitter.query.get(language, query_type)
+
+    local is_parsed, trees = pcall(function()
+        return vim.treesitter.get_parser(bufnr, language):parse()
+    end)
+    if not is_parsed or not trees or not trees[1] then return end
+
+    local root = trees[1]:root()
+    local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+    local current_node = root:named_descendant_for_range(row - 1, col, row - 1, col + 1)
+
+    local captured_nodes = {}
+
+    for capture_id, node, metadata in query:iter_captures(root, bufnr) do
+        if query.captures[capture_id] == capture_name then
+            local capture_metadata = metadata[capture_id] or {}
+
+            -- Only accept captures representing complete syntax nodes.
+            if not capture_metadata.range and not capture_metadata.offset then
+                captured_nodes[node:id()] = true
+            end
+        end
+    end
+
+    -- Find the nearest captured ancestor of the node under the cursor.
+    while current_node and not captured_nodes[current_node:id()] do
+        current_node = current_node:parent()
+    end
+    if not current_node then return end
+
+    local adjacent_node
+
+    if is_forward then
+        adjacent_node = current_node:next_named_sibling()
+    else
+        adjacent_node = current_node:prev_named_sibling()
+    end
+
+    if not adjacent_node or not captured_nodes[adjacent_node:id()] then return end
+
+    return current_node, adjacent_node
+end
+
 M.swap_nodes = function(bufnr, first_node, second_node)
     if not first_node or not second_node then return false end
     if not vim.bo[bufnr].modifiable then return false end
