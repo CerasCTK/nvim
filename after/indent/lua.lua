@@ -1,0 +1,27 @@
+if vim.bo.indentexpr ~= "GetLuaIndent()" then return end
+
+_G.ceras_lua_indent = function()
+    local amount = vim.fn.GetLuaIndent()
+    local previous = vim.fn.prevnonblank(vim.v.lnum - 1)
+
+    if previous == 0 then return amount end
+
+    local current_line = vim.fn.getline(vim.v.lnum)
+    local previous_line = vim.fn.getline(previous)
+
+    local starts_with_and = previous_line:match("^%s*and%f[^%w_]")
+    local starts_with_or = previous_line:match("^%s*or%f[^%w_]")
+
+    local is_condition_continuation = starts_with_and or starts_with_or
+
+    if current_line:match("^%s*then%s*$")
+        and is_condition_continuation
+        and amount == vim.fn.indent(previous)
+    then
+        return math.max(0, amount - vim.fn.shiftwidth())
+    end
+
+    return amount
+end
+
+vim.bo.indentexpr = "v:lua.ceras_lua_indent()"
