@@ -25,3 +25,4 @@ _G.ceras_lua_indent = function()
 end
 
 vim.bo.indentexpr = "v:lua.ceras_lua_indent()"
+vim.opt_local.indentkeys:append("0=then")
