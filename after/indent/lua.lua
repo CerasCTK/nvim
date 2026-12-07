@@ -9,6 +9,18 @@ _G.ceras_lua_indent = function()
     local current_line = vim.fn.getline(vim.v.lnum)
     local previous_line = vim.fn.getline(previous)
 
+    local starts_with_if = previous_line:match("^%s*if%f[^%w_]")
+    local starts_with_elseif = previous_line:match("^%s*elseif%f[^%w_]")
+
+    local is_condition_start = starts_with_if or starts_with_elseif
+
+    if current_line:match("^%s*then%s*$")
+        and is_condition_start
+        and amount == vim.fn.indent(previous) + vim.fn.shiftwidth()
+    then
+        return vim.fn.indent(previous)
+    end
+
     local starts_with_and = previous_line:match("^%s*and%f[^%w_]")
     local starts_with_or = previous_line:match("^%s*or%f[^%w_]")
 
