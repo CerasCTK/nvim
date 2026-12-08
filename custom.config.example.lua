@@ -22,6 +22,11 @@ return {
             lua_ls = {
                 -- Enable Lua Language Server.
                 -- enabled = true,
+
+                -- Override the language server configuration.
+                -- config = {
+                --     cmd = { "your-custom-lua-ls" },
+                -- },
             },
         },
     },
