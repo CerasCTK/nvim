@@ -31,4 +31,36 @@ M.get_legacy_root = function(bufnr, root_markers)
     end
 end
 
+M.enable_legacy = function(name, overrides)
+    local config = M.get_legacy_config(name, overrides)
+    if not config then return end
+
+    config.name = name
+
+    vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("CerasLegacyLsp_" .. name, { clear = true }),
+        pattern = config.filetypes or "*",
+        desc = "Enable legacy LSP for " .. name,
+        callback = function(args)
+            if vim.bo[args.buf].buftype ~= "" then return end
+            if vim.api.nvim_buf_get_name(args.buf) == "" then return end
+
+            if type(config.cmd) == "table" then
+                if vim.fn.executable(config.cmd[1]) ~= 1 then return end
+            end
+
+            local client_config = vim.deepcopy(config)
+
+            if type(client_config.root_dir) == "function" then return end
+
+            client_config.root_dir = client_config.root_dir or
+                M.get_legacy_root(args.buf, client_config.root_markers)
+
+            if not client_config.root_dir then return end
+
+            vim.lsp.start(client_config, { bufnr = args.buf })
+        end,
+    })
+end
+
 return M
