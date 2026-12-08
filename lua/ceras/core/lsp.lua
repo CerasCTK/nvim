@@ -1,5 +1,41 @@
 local M = {}
 
+local is_file_buffer = function(bufnr)
+    return vim.api.nvim_buf_is_valid(bufnr)
+        and vim.bo[bufnr].buftype == ""
+        and vim.api.nvim_buf_get_name(bufnr) ~= ""
+end
+
+local start_legacy = function(bufnr, config, root_dir)
+    if not vim.api.nvim_buf_is_loaded(bufnr) then return end
+    if not is_file_buffer(bufnr) then return end
+
+    if config.filetypes
+        and not vim.tbl_contains(config.filetypes, vim.bo[bufnr].filetype)
+    then
+        return
+    end
+
+    config.root_dir = root_dir or M.get_legacy_root(bufnr, config.root_markers)
+
+    local opts = { bufnr = bufnr }
+
+    if not config.root_dir then
+        if config.workspace_required then return end
+        if config.workspace_folders then return end
+
+        opts.reuse_client = function(client, conf)
+            return client.name == conf.name
+                and not client.is_stopped()
+                and not client.config.root_dir
+                and not client.config.workspace_folders
+                and not next(client.workspace_folders or {})
+        end
+    end
+
+    vim.lsp.start(config, opts)
+end
+
 M.get_legacy_config = function(name, overrides)
     local paths = vim.api.nvim_get_runtime_file("lsp/" .. name .. ".lua", true)
     if #paths == 0 then return end
@@ -14,10 +50,9 @@ M.get_legacy_config = function(name, overrides)
 end
 
 M.get_legacy_root = function(bufnr, root_markers)
-    if vim.bo[bufnr].buftype ~= "" then return end
+    if not is_file_buffer(bufnr) then return end
 
     local filename = vim.api.nvim_buf_get_name(bufnr)
-    if filename == "" then return end
 
     for _, marker in ipairs(root_markers or {}) do
         local matches = vim.fs.find(marker, {
@@ -42,8 +77,9 @@ M.enable_legacy = function(name, overrides)
         pattern = config.filetypes or "*",
         desc = "Enable legacy LSP for " .. name,
         callback = function(args)
-            if vim.bo[args.buf].buftype ~= "" then return end
-            if vim.api.nvim_buf_get_name(args.buf) == "" then return end
+            local bufnr = args.buf
+
+            if not is_file_buffer(bufnr) then return end
 
             if type(config.cmd) == "table" then
                 if vim.fn.executable(config.cmd[1]) ~= 1 then return end
@@ -51,27 +87,13 @@ M.enable_legacy = function(name, overrides)
 
             local client_config = vim.deepcopy(config)
 
-            if type(client_config.root_dir) == "function" then return end
-
-            client_config.root_dir = client_config.root_dir or
-                M.get_legacy_root(args.buf, client_config.root_markers)
-
-            local opts = { bufnr = args.buf }
-
-            if not client_config.root_dir then
-                if client_config.workspace_required then return end
-                if client_config.workspace_folders then return end
-
-                opts.reuse_client = function(client, conf)
-                    return client.name == conf.name
-                        and not client.is_stopped()
-                        and not client.config.root_dir
-                        and not client.config.workspace_folders
-                        and not next(client.workspace_folders or {})
-                end
+            if type(client_config.root_dir) == "function" then
+                client_config.root_dir(bufnr, vim.schedule_wrap(function(root_dir)
+                    start_legacy(bufnr, client_config, root_dir)
+                end))
+            else
+                start_legacy(bufnr, client_config, client_config.root_dir)
             end
-
-            vim.lsp.start(client_config, opts)
         end,
     })
 end
