@@ -56,9 +56,22 @@ M.enable_legacy = function(name, overrides)
             client_config.root_dir = client_config.root_dir or
                 M.get_legacy_root(args.buf, client_config.root_markers)
 
-            if not client_config.root_dir then return end
+            local opts = { bufnr = args.buf }
 
-            vim.lsp.start(client_config, { bufnr = args.buf })
+            if not client_config.root_dir then
+                if client_config.workspace_required then return end
+                if client_config.workspace_folders then return end
+
+                opts.reuse_client = function(client, conf)
+                    return client.name == conf.name
+                        and not client.is_stopped()
+                        and not client.config.root_dir
+                        and not client.config.workspace_folders
+                        and not next(client.workspace_folders or {})
+                end
+            end
+
+            vim.lsp.start(client_config, opts)
         end,
     })
 end
