@@ -9,6 +9,13 @@ local config = {
         projects_directories = nil,
         -- projects_directory = nil,
     },
+    lsp = {
+        servers = {
+            lua_ls = {
+                enabled = true,
+            },
+        },
+    },
     plugin = {
         -- Supported modes: native, offline, online.
         mode = "online",
