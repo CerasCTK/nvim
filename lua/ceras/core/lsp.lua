@@ -33,7 +33,11 @@ local start_legacy = function(bufnr, config, root_dir)
         end
     end
 
-    vim.lsp.start(config, opts)
+    local ok, err = pcall(vim.lsp.start, config, opts)
+
+    if not ok then
+        vim.notify(tostring(err), vim.log.levels.WARN, { title = "LSP: " .. config.name })
+    end
 end
 
 M.get_legacy_config = function(name, overrides)
@@ -81,7 +85,15 @@ M.enable_legacy = function(name, overrides)
 
             if not is_file_buffer(bufnr) then return end
 
-            if type(config.cmd) == "table" then
+            if type(config.cmd) ~= "function" then
+                if type(config.cmd) ~= "table"
+                    or type(config.cmd[1]) ~= "string"
+                    or config.cmd[1] == ""
+                then
+                    vim.notify("Invalid command for " .. name, vim.log.levels.WARN, { title = "LSP" })
+                    return
+                end
+
                 if vim.fn.executable(config.cmd[1]) ~= 1 then return end
             end
 
