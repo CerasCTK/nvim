@@ -8,18 +8,21 @@ local is_file_buffer = function(bufnr)
         and vim.api.nvim_buf_get_name(bufnr) ~= ""
 end
 
-local start_legacy = function(bufnr, config, root_dir)
-    if not vim.api.nvim_buf_is_loaded(bufnr) then return end
-    if not is_file_buffer(bufnr) then return end
+local can_start_cmd = function(config)
+    if type(config.cmd) == "function" then return true end
 
-    if config.filetypes
-        and not vim.tbl_contains(config.filetypes, vim.bo[bufnr].filetype)
+    if type(config.cmd) ~= "table"
+        or type(config.cmd[1]) ~= "string"
+        or config.cmd[1] == ""
     then
-        return
+        vim.notify("Invalid command for " .. config.name, vim.log.levels.WARN, { title = "LSP" })
+        return false
     end
 
-    config.root_dir = root_dir or M.get_legacy_root(bufnr, config.root_markers)
+    return vim.fn.executable(config.cmd[1]) == 1
+end
 
+local get_legacy_start_opts = function(bufnr, config)
     local opts = {
         bufnr = bufnr,
         reuse_client = config.reuse_client,
@@ -38,6 +41,10 @@ local start_legacy = function(bufnr, config, root_dir)
         end
     end
 
+    return opts
+end
+
+local adapt_legacy_config = function(config)
     if type(config.cmd) == "function" then
         local cmd = config.cmd
 
@@ -55,6 +62,24 @@ local start_legacy = function(bufnr, config, root_dir)
             config.capabilities
         )
     end
+end
+
+local start_legacy = function(bufnr, config, root_dir)
+    if not vim.api.nvim_buf_is_loaded(bufnr) then return end
+    if not is_file_buffer(bufnr) then return end
+
+    if config.filetypes
+        and not vim.tbl_contains(config.filetypes, vim.bo[bufnr].filetype)
+    then
+        return
+    end
+
+    config.root_dir = root_dir or M.get_legacy_root(bufnr, config.root_markers)
+
+    local opts = get_legacy_start_opts(bufnr, config)
+    if not opts then return end
+
+    adapt_legacy_config(config)
 
     local ok, err = pcall(vim.lsp.start, config, opts)
 
@@ -107,18 +132,7 @@ M.enable_legacy = function(name, overrides)
             local bufnr = args.buf
 
             if not is_file_buffer(bufnr) then return end
-
-            if type(config.cmd) ~= "function" then
-                if type(config.cmd) ~= "table"
-                    or type(config.cmd[1]) ~= "string"
-                    or config.cmd[1] == ""
-                then
-                    vim.notify("Invalid command for " .. name, vim.log.levels.WARN, { title = "LSP" })
-                    return
-                end
-
-                if vim.fn.executable(config.cmd[1]) ~= 1 then return end
-            end
+            if not can_start_cmd(config) then return end
 
             local client_config = vim.deepcopy(config)
 
