@@ -1,3 +1,5 @@
+local compat = require("ceras.environment.compat")
+
 local M = {}
 
 local is_file_buffer = function(bufnr)
@@ -118,6 +120,25 @@ M.enable_legacy = function(name, overrides)
             end
         end,
     })
+end
+
+M.normalize_root_markers = function(markers)
+    -- Neovim 0.11.0 - 0.11.2 does not support grouped root markers.
+    if compat.has("0.11") and not compat.has("0.11.3") then
+        local flattened = {}
+
+        for _, marker in ipairs(markers) do
+            if type(marker) == "table" then
+                vim.list_extend(flattened, marker)
+            else
+                table.insert(flattened, marker)
+            end
+        end
+
+        return flattened
+    end
+
+    return markers
 end
 
 return M
