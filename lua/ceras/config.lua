@@ -14,6 +14,9 @@ local config = {
             lua_ls = {
                 enabled = true,
             },
+            clangd = {
+                enabled = true,
+            },
         },
     },
     plugin = {
