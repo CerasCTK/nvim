@@ -20,13 +20,16 @@ local start_legacy = function(bufnr, config, root_dir)
 
     config.root_dir = root_dir or M.get_legacy_root(bufnr, config.root_markers)
 
-    local opts = { bufnr = bufnr }
+    local opts = {
+        bufnr = bufnr,
+        reuse_client = config.reuse_client,
+    }
 
     if not config.root_dir then
         if config.workspace_required then return end
         if config.workspace_folders then return end
 
-        opts.reuse_client = function(client, conf)
+        opts.reuse_client = opts.reuse_client or function(client, conf)
             return client.name == conf.name
                 and not client.is_stopped()
                 and not client.config.root_dir
