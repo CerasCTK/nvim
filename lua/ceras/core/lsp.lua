@@ -45,6 +45,14 @@ local start_legacy = function(bufnr, config, root_dir)
         end
     end
 
+    if config.capabilities then
+        config.capabilities = vim.tbl_deep_extend(
+            "force",
+            vim.lsp.protocol.make_client_capabilities(),
+            config.capabilities
+        )
+    end
+
     local ok, err = pcall(vim.lsp.start, config, opts)
 
     if not ok then
