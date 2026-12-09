@@ -33,6 +33,16 @@ local start_legacy = function(bufnr, config, root_dir)
         end
     end
 
+    if type(config.cmd) == "function" then
+        local cmd = config.cmd
+
+        config.cmd = function(dispatchers)
+            -- Match the command callback signature introduced in Neovim 0.11.3.
+            ---@diagnostic disable-next-line: redundant-parameter
+            return cmd(dispatchers, config)
+        end
+    end
+
     local ok, err = pcall(vim.lsp.start, config, opts)
 
     if not ok then
