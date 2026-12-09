@@ -17,6 +17,19 @@ return {
         -- Ignored when projects_directories is explicitly set to a list.
         -- projects_directory = "~/Workspace",
     },
+    lsp = {
+        servers = {
+            lua_ls = {
+                -- Enable Lua Language Server.
+                -- enabled = true,
+
+                -- Override the language server configuration.
+                -- config = {
+                --     cmd = { "your-custom-lua-ls" },
+                -- },
+            },
+        },
+    },
     plugin = {
         -- native: Skip managed external plugins.
         -- offline: Load installed external plugins without installing new ones.
