@@ -17,6 +17,9 @@ local config = {
             clangd = {
                 enabled = true,
             },
+            basedpyright = {
+                enabled = true,
+            },
         },
     },
     plugin = {
