@@ -59,6 +59,14 @@ local keymap_specs = {
         action = vim.lsp.buf.workspace_symbol,
         desc = "Search workspace symbols",
     },
+    ["<leader>th"] = {
+        method = "textDocument/inlayHint",
+        action = function()
+            local filter = { bufnr = vim.api.nvim_get_current_buf() }
+            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
+        end,
+        desc = "Toggle inlay hints",
+    },
 }
 
 local keymaps = {}
@@ -132,6 +140,8 @@ vim.api.nvim_create_autocmd("LspDetach", {
         end
     end,
 })
+
+vim.lsp.inlay_hint.enable(config.lsp.inlay_hint)
 
 for name, server in pairs(config.lsp.servers) do
     if server.enabled then

@@ -18,6 +18,9 @@ return {
         -- projects_directory = "~/Workspace",
     },
     lsp = {
+        -- Enable inlay hints by default.
+        -- inlay_hint = false,
+
         servers = {
             lua_ls = {
                 -- Enable Lua Language Server.
