@@ -11,6 +11,7 @@ local config = {
     },
     lsp = {
         inlay_hint = false,
+        codelens = false,
         servers = {
             lua_ls = {
                 enabled = true,

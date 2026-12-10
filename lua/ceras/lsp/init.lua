@@ -3,7 +3,7 @@ local config = require("ceras.config")
 local lsp = require("ceras.core.lsp")
 local keymap = require("ceras.lsp.keymap")
 
-keymap.setup({
+local keymap_specs = {
     ["<leader>lh"] = {
         method = "textDocument/hover",
         action = vim.lsp.buf.hover,
@@ -68,7 +68,54 @@ keymap.setup({
         end,
         desc = "Toggle inlay hints",
     },
-})
+    ["<leader>lc"] = {
+        method = "textDocument/codeLens",
+        action = vim.lsp.codelens.run,
+        desc = "Run CodeLens",
+    },
+}
+
+if compat.has("0.12") then
+    keymap_specs["<leader>tc"] = {
+        method = "textDocument/codeLens",
+        action = function()
+            local filter = { bufnr = vim.api.nvim_get_current_buf() }
+            vim.lsp.codelens.enable(not vim.lsp.codelens.is_enabled(filter), filter)
+        end,
+        desc = "Toggle CodeLens",
+    }
+else
+    keymap_specs["<leader>lC"] = {
+        method = "textDocument/codeLens",
+        action = function()
+            ---@diagnostic disable-next-line: deprecated
+            vim.lsp.codelens.refresh({ bufnr = 0 })
+        end,
+        desc = "Refresh CodeLens",
+    }
+end
+
+keymap.setup(keymap_specs)
+
+if compat.has("0.12") then
+    vim.lsp.codelens.enable(config.lsp.codelens)
+else
+    if config.lsp.codelens then
+        vim.api.nvim_create_autocmd({ "LspAttach", "BufEnter", "BufWritePost" }, {
+            group = vim.api.nvim_create_augroup("CerasCodeLens", { clear = true }),
+            desc = "Refresh CodeLens",
+            callback = vim.schedule_wrap(function(args)
+                local bufnr = args.buf
+
+                if not vim.api.nvim_buf_is_loaded(bufnr) then return end
+                if #lsp.get_clients(bufnr, "textDocument/codeLens") == 0 then return end
+
+                ---@diagnostic disable-next-line: deprecated
+                vim.lsp.codelens.refresh({ bufnr = bufnr })
+            end),
+        })
+    end
+end
 
 vim.lsp.inlay_hint.enable(config.lsp.inlay_hint)
 

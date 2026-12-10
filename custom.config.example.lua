@@ -21,6 +21,9 @@ return {
         -- Enable inlay hints by default.
         -- inlay_hint = false,
 
+        -- Enable automatic CodeLens updates by default.
+        -- codelens = false,
+
         servers = {
             lua_ls = {
                 -- Enable Lua Language Server.
