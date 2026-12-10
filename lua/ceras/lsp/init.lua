@@ -84,6 +84,15 @@ if compat.has("0.12") then
         end,
         desc = "Toggle CodeLens",
     }
+
+    keymap_specs["<leader>ts"] = {
+        method = "textDocument/semanticTokens",
+        action = function()
+            local filter = { bufnr = vim.api.nvim_get_current_buf() }
+            vim.lsp.semantic_tokens.enable(not vim.lsp.semantic_tokens.is_enabled(filter), filter)
+        end,
+        desc = "Toggle semantic tokens",
+    }
 else
     keymap_specs["<leader>lC"] = {
         method = "textDocument/codeLens",
@@ -118,6 +127,10 @@ else
 end
 
 vim.lsp.inlay_hint.enable(config.lsp.inlay_hint)
+
+if compat.has("0.12") then
+    vim.lsp.semantic_tokens.enable(config.lsp.semantic_tokens)
+end
 
 for name, server in pairs(config.lsp.servers) do
     if server.enabled then
