@@ -21,8 +21,8 @@ local build_keymaps = function(specs)
 
         for _, mode in ipairs(spec.modes or { "n" }) do
             keymaps[mode] = keymaps[mode] or {}
-            keymaps[mode][callback] = {
-                lhs = key,
+            keymaps[mode][key] = {
+                callback = callback,
                 desc = spec.desc,
             }
         end
@@ -34,11 +34,11 @@ end
 local set_keymaps = function(bufnr, keymaps)
     vim.api.nvim_buf_call(bufnr, function()
         for mode, mappings in pairs(keymaps) do
-            for callback, mapping in pairs(mappings) do
-                if next(vim.fn.maparg(mapping.lhs, mode, false, true)) == nil then
-                    vim.keymap.set(mode, mapping.lhs, callback, {
+            for key, spec in pairs(mappings) do
+                if next(vim.fn.maparg(key, mode, false, true)) == nil then
+                    vim.keymap.set(mode, key, spec.callback, {
                         buffer = bufnr,
-                        desc = mapping.desc,
+                        desc = spec.desc,
                     })
                 end
             end
@@ -55,11 +55,11 @@ local remove_keymaps = function(bufnr, client_id, keymaps)
 
     vim.api.nvim_buf_call(bufnr, function()
         for mode, mappings in pairs(keymaps) do
-            for callback, spec in pairs(mappings) do
-                local mapping = vim.fn.maparg(spec.lhs, mode, false, true)
+            for key, spec in pairs(mappings) do
+                local mapping = vim.fn.maparg(key, mode, false, true)
 
-                if mapping.buffer == 1 and mapping.callback == callback then
-                    vim.keymap.del(mode, spec.lhs, { buffer = bufnr })
+                if mapping.buffer == 1 and mapping.callback == spec.callback then
+                    vim.keymap.del(mode, key, { buffer = bufnr })
                 end
             end
         end
