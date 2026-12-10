@@ -13,5 +13,6 @@ end
 require("ceras.option")
 require("ceras.keymap")
 require("ceras.autocmd")
+require("ceras.diagnostic")
 require("ceras.plugin")
 require("ceras.lsp")

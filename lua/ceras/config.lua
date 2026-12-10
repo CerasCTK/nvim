@@ -10,6 +10,9 @@ local config = {
         -- projects_directory = nil,
     },
     lsp = {
+        inlay_hint = false,
+        codelens = false,
+        semantic_tokens = true,
         servers = {
             lua_ls = {
                 enabled = true,

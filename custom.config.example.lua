@@ -18,6 +18,16 @@ return {
         -- projects_directory = "~/Workspace",
     },
     lsp = {
+        -- Enable inlay hints by default.
+        -- inlay_hint = false,
+
+        -- Enable automatic CodeLens updates by default.
+        -- codelens = false,
+
+        -- Enable semantic tokens by default on Neovim 0.12 and later.
+        -- Earlier versions retain native semantic highlighting behavior.
+        -- semantic_tokens = true,
+
         servers = {
             lua_ls = {
                 -- Enable Lua Language Server.
