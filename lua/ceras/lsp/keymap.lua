@@ -53,13 +53,17 @@ local remove_keymaps = function(bufnr, client_id, keymaps)
         if client.id ~= client_id then return end
     end
 
-    for mode, mappings in pairs(keymaps) do
-        for _, mapping in ipairs(vim.api.nvim_buf_get_keymap(bufnr, mode)) do
-            if mapping.callback and mappings[mapping.callback] then
-                vim.keymap.del(mode, mapping.lhs, { buffer = bufnr })
+    vim.api.nvim_buf_call(bufnr, function()
+        for mode, mappings in pairs(keymaps) do
+            for callback, spec in pairs(mappings) do
+                local mapping = vim.fn.maparg(spec.lhs, mode, false, true)
+
+                if mapping.buffer == 1 and mapping.callback == callback then
+                    vim.keymap.del(mode, spec.lhs, { buffer = bufnr })
+                end
             end
         end
-    end
+    end)
 end
 
 M.setup = function(specs)
