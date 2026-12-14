@@ -20,10 +20,12 @@ local jump = function(direction, severity)
             ---@diagnostic disable-next-line: deprecated
             local goto_diagnostic = direction > 0 and diagnostic.goto_next or diagnostic.goto_prev
 
-            goto_diagnostic({
-                severity = severity,
-                float = false,
-            })
+            for _ = 1, vim.v.count1 do
+                goto_diagnostic({
+                    severity = severity,
+                    float = false,
+                })
+            end
         end
     end
 end
