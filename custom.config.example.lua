@@ -1,5 +1,10 @@
 -- Copy this file to custom.config.lua and uncomment the settings you want to override.
 -- Custom configuration is optional and excluded from version control.
+-- Optional Windows shortcut when GCC is the preferred compiler.
+-- if vim.fn.has("win32") == 1 and vim.env.CC == nil and vim.fn.executable("gcc") == 1 then
+--     vim.env.CC = "gcc"
+-- end
+
 return {
     workspace = {
         -- Supported modes: auto, git, file, manual.
