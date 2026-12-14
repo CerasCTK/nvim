@@ -130,27 +130,27 @@ vim.api.nvim_create_autocmd("FileType", {
 
         local was_managed = vim.b[bufnr].ceras_treesitter_highlight == true
 
-        if was_managed then
+        if was_managed or reason == "large_buffer" then
             vim.treesitter.stop(bufnr)
             vim.b[bufnr].ceras_treesitter_highlight = nil
         end
 
-        if not lang then return end
+        if lang then
+            local is_ok, err = pcall(vim.treesitter.start, bufnr, lang)
 
-        local is_ok, err = pcall(vim.treesitter.start, bufnr, lang)
+            if is_ok then
+                vim.b[bufnr].ceras_treesitter_highlight = true
+                return
+            end
 
-        if is_ok then
-            vim.b[bufnr].ceras_treesitter_highlight = true
-            return
+            vim.treesitter.stop(bufnr)
+
+            vim.notify(tostring(err), vim.log.levels.WARN, { title = "Tree-sitter" })
         end
-
-        vim.treesitter.stop(bufnr)
 
         if vim.g.syntax_on == 1 and vim.bo[bufnr].syntax == "" then
             vim.bo[bufnr].syntax = vim.bo[bufnr].filetype
         end
-
-        vim.notify(tostring(err), vim.log.levels.WARN, { title = "Tree-sitter" })
     end,
 })
 

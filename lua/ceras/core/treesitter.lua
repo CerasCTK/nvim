@@ -1,8 +1,25 @@
 local M = {}
 
+local MAX_FILE_SIZE = 1024 * 1024
+local MAX_LINE_COUNT = 20000
+
+M.is_large_buffer = function(bufnr)
+    local lines = vim.api.nvim_buf_line_count(bufnr)
+
+    if lines > MAX_LINE_COUNT then
+        return true
+    end
+
+    local size = vim.api.nvim_buf_get_offset(bufnr, lines)
+
+    return size > MAX_FILE_SIZE
+end
+
 M.get_supported_language = function(bufnr, query_type)
     local is_non_file_buffer = vim.bo[bufnr].buftype ~= ""
     if is_non_file_buffer then return nil, "special_buffer" end
+
+    if M.is_large_buffer(bufnr) then return nil, "large_buffer" end
 
     local filetype = vim.bo[bufnr].filetype
     local lang = vim.treesitter.language.get_lang(filetype)
@@ -22,6 +39,7 @@ M.get_adjacent_captured_nodes = function(bufnr, query_type, capture_name, is_for
     if not language then return end
 
     local query = vim.treesitter.query.get(language, query_type)
+    if query == nil then return end
 
     local is_parsed, trees = pcall(function()
         return vim.treesitter.get_parser(bufnr, language):parse()

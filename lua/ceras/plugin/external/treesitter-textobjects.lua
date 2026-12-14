@@ -63,8 +63,10 @@ end
 
 local attach_keymaps = function(bufnr)
     local lang, reason = treesitter.get_supported_language(bufnr, query_type)
+    if reason then return end
+
     local filetype = vim.bo[bufnr].filetype
-    if reason == "special_buffer" or filetype == "" then return end
+    if filetype == "" then return end
 
     local query = lang and vim.treesitter.query.get(lang, query_type)
     local captures = query and query.captures or {}
