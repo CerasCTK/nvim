@@ -4,11 +4,13 @@ M.open = function()
     local source_bufnr = vim.api.nvim_get_current_buf()
     local source_winid = vim.api.nvim_get_current_win()
 
+    local source_seq = vim.fn.undotree().seq_cur
     local is_closed = require("undotree").open({ title = "UndoTree" })
     if is_closed then return end
 
     local tree_bufnr = vim.api.nvim_get_current_buf()
 
+    vim.b[tree_bufnr].ceras_undotree_source_seq = source_seq
     vim.b[tree_bufnr].ceras_undotree_source = source_bufnr
     vim.b[tree_bufnr].ceras_undotree_source_win = source_winid
 end
@@ -19,7 +21,9 @@ M.cancel = function()
 
     local source_bufnr = vim.b[tree_bufnr].ceras_undotree_source
 
-    if not source_bufnr or not vim.api.nvim_buf_is_loaded(source_bufnr) then
+    local source_seq = vim.b[tree_bufnr].ceras_undotree_source_seq
+
+    if source_seq == nil or not source_bufnr or not vim.api.nvim_buf_is_loaded(source_bufnr) then
         vim.notify("UndoTree source buffer is unavailable", vim.log.levels.WARN, { title = "UndoTree" })
         return
     end
@@ -27,8 +31,8 @@ M.cancel = function()
     local is_ok, err = pcall(vim.api.nvim_buf_call, source_bufnr, function()
         local undo_state = vim.fn.undotree()
 
-        if undo_state.seq_cur ~= undo_state.seq_last then
-            vim.cmd.undo({ args = { tostring(undo_state.seq_last) }, mods = { silent = true } })
+        if undo_state.seq_cur ~= source_seq then
+            vim.cmd.undo({ args = { tostring(source_seq) }, mods = { silent = true } })
         end
     end)
 
