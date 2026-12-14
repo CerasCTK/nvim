@@ -227,18 +227,23 @@ M.set_mode = function(mode)
 
     local bufnr = vim.api.nvim_get_current_buf()
     local effective_mode = M.get_mode(bufnr)
+    local root, err
 
     if effective_mode == "manual" then
-        vim.notify(
-            "Workspace mode: manual\nAutomatic directory switching disabled",
-            vim.log.levels.INFO,
-            { title = "Workspace" }
-        )
+        local startup_directory = vim.g.ceras_startup_directory
+        local is_restored = pcall(vim.cmd.lcd, {
+            args = { startup_directory },
+            magic = { file = false },
+        })
 
-        return
+        if is_restored then
+            root = startup_directory
+        else
+            err = "Manual mode enabled, but cannot restore the startup directory: " .. startup_directory
+        end
+    else
+        root, err = M.update(bufnr)
     end
-
-    local root, err = M.update(bufnr)
 
     if err then
         vim.notify(
