@@ -77,12 +77,18 @@ vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHo
     group = vim.api.nvim_create_augroup("AutoRead", { clear = true }),
     desc = "Automatically reload buffers when file changes are detected on disk",
     callback = function(args)
+        if vim.fn.getcmdtype() ~= "" then return end
+
+        if args.event == "FocusGained" then
+            vim.cmd("checktime")
+            return
+        end
+
         local bufnr = args.buf
 
         if vim.bo[bufnr].buftype ~= "" then return end
-        if vim.fn.getcmdtype() ~= "" then return end
 
-        vim.cmd("checktime")
+        vim.cmd("checktime " .. bufnr)
     end,
 })
 
