@@ -16,8 +16,9 @@ M.is_large_buffer = function(bufnr)
 end
 
 M.get_supported_language = function(bufnr, query_type)
-    local is_non_file_buffer = vim.bo[bufnr].buftype ~= ""
-    if is_non_file_buffer then return nil, "special_buffer" end
+    if vim.bo[bufnr].buftype ~= "" then
+        return nil, "special_buffer"
+    end
 
     if M.is_large_buffer(bufnr) then return nil, "large_buffer" end
 

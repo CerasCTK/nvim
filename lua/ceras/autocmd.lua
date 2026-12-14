@@ -28,35 +28,29 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 
 vim.api.nvim_create_autocmd("BufWinEnter", {
     group = vim.api.nvim_create_augroup("RestoreLastLocation", { clear = true }),
-    desc = "Auto restore last cursor position after buffer displayed in a window",
+    desc = "Restore the last cursor position when displaying a buffer",
     callback = function(args)
-        if vim.o.diff then return end
-
-        local excluded_filetypes = { "gitcommit" }
-
         local bufnr = args.buf
         local filetype = vim.bo[bufnr].filetype
 
-        local is_excluded = vim.tbl_contains(excluded_filetypes, filetype)
-        local is_restored_last_location = vim.b[bufnr].last_loc_restored
+        local excluded_filetypes = {
+            gitcommit = true,
+        }
 
-        if is_excluded or is_restored_last_location then
-            return
-        end
+        if vim.wo.diff then return end
+        if excluded_filetypes[filetype] then return end
+        if vim.b[bufnr].last_loc_restored then return end
 
-        local last_position = vim.api.nvim_buf_get_mark(bufnr, "\"")
-
+        local last_position = vim.api.nvim_buf_get_mark(bufnr, '"')
+        local last_row = last_position[1]
         local total_lines = vim.api.nvim_buf_line_count(bufnr)
 
-        local row = last_position[1]
-        local is_valid_position = row > 0 and row <= total_lines
+        if last_row < 1 or last_row > total_lines then return end
 
-        if is_valid_position then
-            local is_ok, _ = pcall(vim.api.nvim_win_set_cursor, 0, last_position)
+        local is_restored = pcall(vim.api.nvim_win_set_cursor, 0, last_position)
 
-            if is_ok then
-                vim.b[bufnr].last_loc_restored = true
-            end
+        if is_restored then
+            vim.b[bufnr].last_loc_restored = true
         end
     end,
 })
@@ -94,23 +88,25 @@ vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHo
 
 vim.api.nvim_create_autocmd("BufWritePre", {
     group = vim.api.nvim_create_augroup("TrimWhitespace", { clear = true }),
-    desc = "Automatically trim trailing whitespaces before saving the file",
-    pattern = "*",
+    desc = "Trim trailing whitespace before saving",
     callback = function(args)
         local bufnr = args.buf
+        local buffer_options = vim.bo[bufnr]
 
-        if vim.bo[bufnr].buftype ~= "" then return end
-        if vim.bo[bufnr].binary then return end
-        if not vim.bo[bufnr].modifiable then return end
+        local excluded_filetypes = {
+            markdown = true,
+        }
+
+        if buffer_options.buftype ~= "" then return end
+        if buffer_options.binary then return end
+        if not buffer_options.modifiable then return end
+        if excluded_filetypes[buffer_options.filetype] then return end
 
         local editorconfig = vim.b[bufnr].editorconfig
-        local has_trim_rule = type(editorconfig) == "table" and editorconfig.trim_trailing_whitespace ~= nil
+        local has_trim_rule = type(editorconfig) == "table"
+            and editorconfig.trim_trailing_whitespace ~= nil
 
         if has_trim_rule then return end
-
-        local excluded_filetypes = { "markdown" }
-
-        if vim.tbl_contains(excluded_filetypes, vim.bo[bufnr].filetype) then return end
 
         local saved_view = vim.fn.winsaveview()
 
@@ -173,18 +169,23 @@ vim.api.nvim_create_autocmd({ "BufWinEnter", "FileType" }, {
             local foldmethod = vim.api.nvim_get_option_value("foldmethod", opts)
             local foldexpr = vim.api.nvim_get_option_value("foldexpr", opts)
 
-            local has_compatible_manual_folding = foldmethod == "manual" and (foldexpr == "0" or foldexpr == treesitter_foldexpr)
-            local has_treesitter_folding = foldmethod == "expr" and foldexpr == treesitter_foldexpr
+            local has_compatible_manual_folding = foldmethod == "manual"
+                and (foldexpr == "0" or foldexpr == treesitter_foldexpr)
 
-            local managed = vim.w[winid].ceras_fold_buf == bufnr
-            local reset_by_ftplugin = managed and foldmethod == "expr" and foldexpr == "0"
+            local has_treesitter_folding = foldmethod == "expr"
+                and foldexpr == treesitter_foldexpr
+
+            local is_managed = vim.w[winid].ceras_fold_buf == bufnr
+            local reset_by_ftplugin = is_managed
+                and foldmethod == "expr"
+                and foldexpr == "0"
 
             if lang and (has_compatible_manual_folding or reset_by_ftplugin) then
                 vim.api.nvim_set_option_value("foldexpr", treesitter_foldexpr, opts)
                 vim.api.nvim_set_option_value("foldmethod", "expr", opts)
 
                 vim.w[winid].ceras_fold_buf = bufnr
-            elseif not lang and managed and (has_treesitter_folding or reset_by_ftplugin) then
+            elseif not lang and is_managed and (has_treesitter_folding or reset_by_ftplugin) then
                 vim.api.nvim_set_option_value("foldmethod", "manual", opts)
                 vim.api.nvim_set_option_value("foldexpr", "0", opts)
 
@@ -263,8 +264,7 @@ vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
     callback = function(args)
         local bufnr = args.buf
 
-        local is_non_file_buffer = vim.bo[bufnr].buftype ~= ""
-        if is_non_file_buffer then return end
+        if vim.bo[bufnr].buftype ~= "" then return end
 
         local current_row = vim.api.nvim_win_get_cursor(0)[1]
         local total_lines = vim.api.nvim_buf_line_count(bufnr)
