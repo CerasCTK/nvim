@@ -100,6 +100,7 @@ vim.api.nvim_create_autocmd("BufWritePre", {
         local bufnr = args.buf
 
         if vim.bo[bufnr].buftype ~= "" then return end
+        if vim.bo[bufnr].binary then return end
         if not vim.bo[bufnr].modifiable then return end
 
         local editorconfig = vim.b[bufnr].editorconfig
