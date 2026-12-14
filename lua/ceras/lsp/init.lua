@@ -3,6 +3,9 @@ local config = require("ceras.config")
 local lsp = require("ceras.core.lsp")
 local keymap = require("ceras.lsp.keymap")
 
+local has_nvim_011 = compat.has("0.11")
+local has_nvim_012 = compat.has("0.12")
+
 local keymap_specs = {
     ["<leader>lh"] = {
         method = "textDocument/hover",
@@ -75,7 +78,7 @@ local keymap_specs = {
     },
 }
 
-if compat.has("0.12") then
+if has_nvim_012 then
     keymap_specs["<leader>tc"] = {
         method = "textDocument/codeLens",
         action = function()
@@ -106,7 +109,7 @@ end
 
 keymap.setup(keymap_specs)
 
-if compat.has("0.12") then
+if has_nvim_012 then
     vim.lsp.codelens.enable(config.lsp.codelens)
 else
     if config.lsp.codelens then
@@ -128,13 +131,13 @@ end
 
 vim.lsp.inlay_hint.enable(config.lsp.inlay_hint)
 
-if compat.has("0.12") then
+if has_nvim_012 then
     vim.lsp.semantic_tokens.enable(config.lsp.semantic_tokens)
 end
 
 for name, server in pairs(config.lsp.servers) do
     if server.enabled then
-        if compat.has("0.11") then
+        if has_nvim_011 then
             if server.config then
                 vim.lsp.config(name, server.config)
             end

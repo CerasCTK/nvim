@@ -1,6 +1,8 @@
+local compat = require("ceras.environment.compat")
+
 require("ceras.core.workspace").setup_editorconfig()
 
-if vim.fn.has("nvim-0.12") == 1 then
+if compat.has("0.12") then
     vim.cmd.packadd("nvim.difftool")
 
     vim.cmd.packadd("nvim.undotree")

@@ -1,3 +1,5 @@
+local platform = require("ceras.environment.platform")
+
 -- Disable unused providers
 vim.g.loaded_node_provider = 0
 vim.g.loaded_perl_provider = 0
@@ -97,7 +99,7 @@ if is_ssh then
         }
     end
 else
-    if vim.fn.has("win32") == 1 and vim.g.clipboard == nil then
+    if platform.is_windows and vim.g.clipboard == nil then
         local win32yank = vim.fn.exepath("win32yank.exe")
 
         if win32yank ~= "" then
