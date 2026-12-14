@@ -28,6 +28,11 @@ local resolve_root = function(bufnr, mode)
         root = M.get_file_directory(bufnr)
     end
 
+    if not root then
+        root_cache[bufnr] = nil
+        return nil
+    end
+
     root_cache[bufnr] = {
         filename = filename,
         mode = mode,
@@ -153,13 +158,19 @@ M.update = function(bufnr)
     if mode == "manual" then return end
 
     local root = resolve_root(bufnr, mode)
+    if root and vim.fn.isdirectory(root) ~= 1 then
+        M.invalidate_cache(bufnr)
+
+        root = resolve_root(bufnr, mode)
+
+        if root and vim.fn.isdirectory(root) ~= 1 then
+            M.invalidate_cache(bufnr)
+            return nil, "Workspace directory does not exist"
+        end
+    end
 
     if not root then
         return nil, mode == "git" and "No Git repository found" or "Cannot resolve workspace root"
-    end
-
-    if vim.fn.isdirectory(root) ~= 1 then
-        return nil, "Workspace directory does not exist"
     end
 
     if vim.fn.haslocaldir() == 1

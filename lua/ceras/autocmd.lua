@@ -332,6 +332,16 @@ vim.api.nvim_create_autocmd({ "BufWipeout", "BufFilePost" }, {
     end,
 })
 
+vim.api.nvim_create_autocmd("BufWritePost", {
+    group = workspace_cache_group,
+    pattern = { "package.json", "*/build/compile_commands.json", ".git" },
+    desc = "Refresh workspace roots after saving a project marker",
+    callback = function()
+        workspace.invalidate_cache()
+        workspace.update(vim.api.nvim_get_current_buf())
+    end,
+})
+
 vim.api.nvim_create_autocmd("FocusGained", {
     group = workspace_cache_group,
     desc = "Clear all cached workspace roots when Neovim regains focus",
