@@ -1,7 +1,5 @@
 local M = {}
 
-M.version = vim.version()
-
 M.highlight = vim.hl or vim.highlight
 
 M.has = function(version)
