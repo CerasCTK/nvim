@@ -5,6 +5,26 @@ local M = {}
 local supported_modes = { "auto", "git", "file", "manual" }
 local selectable_modes = vim.list_extend({ "inherit" }, supported_modes)
 
+local root_markers = {
+    ".git",
+    "package.json",
+    "build/compile_commands.json",
+}
+
+local config_path = vim.fs.normalize(vim.fn.stdpath("config"))
+
+local project_parents = {
+    [vim.fs.normalize("~/.config")] = true,
+}
+
+local directories = config.workspace.projects_directories or { config.workspace.projects_directory }
+
+for _, directory in ipairs(directories) do
+    if type(directory) == "string" and directory ~= "" then
+        project_parents[vim.fs.normalize(directory)] = true
+    end
+end
+
 local root_cache = {}
 
 local resolve_root = function(bufnr, mode)
@@ -74,26 +94,6 @@ M.find_project_root = function(bufnr)
     if filename == "" then return end
 
     filename = vim.fs.normalize(filename, { expand_env = false })
-
-    local root_markers = {
-        ".git",
-        "package.json",
-        "build/compile_commands.json",
-    }
-
-    local config_path = vim.fs.normalize(vim.fn.stdpath("config"))
-
-    local project_parents = {
-        [vim.fs.normalize("~/.config")] = true,
-    }
-
-    local directories = config.workspace.projects_directories or { config.workspace.projects_directory }
-
-    for _, directory in ipairs(directories) do
-        if type(directory) == "string" and directory ~= "" then
-            project_parents[vim.fs.normalize(directory)] = true
-        end
-    end
 
     for path in vim.fs.parents(filename) do
         if path == config_path or project_parents[vim.fs.dirname(path)] then
