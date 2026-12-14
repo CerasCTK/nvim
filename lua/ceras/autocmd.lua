@@ -207,13 +207,29 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
+local yank_group = vim.api.nvim_create_augroup("RestoreYankCursor", { clear = true })
+
+vim.api.nvim_create_autocmd("ModeChanged", {
+    group = yank_group,
+    pattern = "no*:n",
+    desc = "Discard the saved yank position after leaving operator-pending mode",
+    callback = function()
+        vim.b.cursor_pre_yank = nil
+    end,
+})
+
 vim.api.nvim_create_autocmd("TextYankPost", {
-    group = vim.api.nvim_create_augroup("RestoreYankCursor", { clear = true }),
+    group = yank_group,
     desc = "Restore the cursor position back to its pre-yank location immediately after copy text",
     callback = function()
-        if vim.v.event.operator == "y" and vim.b.cursor_pre_yank then
-            vim.api.nvim_win_set_cursor(0, vim.b.cursor_pre_yank)
-            vim.b.cursor_pre_yank = nil
+        local position = vim.b.cursor_pre_yank
+
+        if not position then return end
+
+        vim.b.cursor_pre_yank = nil
+
+        if vim.v.event.operator == "y" then
+            pcall(vim.api.nvim_win_set_cursor, 0, position)
         end
     end,
 })
