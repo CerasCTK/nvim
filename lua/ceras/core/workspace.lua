@@ -174,7 +174,7 @@ M.update = function(bufnr)
     end
 
     if vim.fn.haslocaldir() == 1
-        and vim.fs.normalize(vim.fn.getcwd()) == root
+        and vim.fs.normalize(vim.fn.getcwd(), { expand_env = false }) == root
     then
         return root
     end
