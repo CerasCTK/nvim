@@ -96,8 +96,32 @@ if is_ssh then
             },
         }
     end
-elseif vim.fn.has("clipboard") == 1 then
-    vim.opt.clipboard:append("unnamedplus")
+else
+    if vim.fn.has("win32") == 1 and vim.g.clipboard == nil then
+        local win32yank = vim.fn.exepath("win32yank.exe")
+
+        if win32yank ~= "" then
+            local copy = { win32yank, "-i", "--crlf" }
+            local paste = { win32yank, "-o", "--lf" }
+
+            vim.g.clipboard = {
+                name = "win32yank",
+                copy = {
+                    ["+"] = copy,
+                    ["*"] = copy,
+                },
+                paste = {
+                    ["+"] = paste,
+                    ["*"] = paste,
+                },
+                cache_enabled = 1,
+            }
+        end
+    end
+
+    if vim.fn.has("clipboard") == 1 then
+        vim.opt.clipboard:append("unnamedplus")
+    end
 end
 
 -- Folding
