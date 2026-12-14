@@ -48,7 +48,7 @@ vim.opt.diffopt:append({ "vertical", "linematch:60", "algorithm:histogram" })
 vim.opt.swapfile = false
 vim.opt.writebackup = false
 
-local undo_dir = vim.fn.stdpath("data") .. "/undodir"
+local undo_dir = vim.fs.joinpath(vim.fn.stdpath("data"), "undodir")
 if vim.fn.isdirectory(undo_dir) == 0 then
     vim.fn.mkdir(undo_dir, "p")
 end

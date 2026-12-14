@@ -64,7 +64,7 @@ local config = {
     },
 }
 
-local custom_config_path = vim.fn.stdpath("config") .. "/custom.config.lua"
+local custom_config_path = vim.fs.joinpath(vim.fn.stdpath("config"), "custom.config.lua")
 
 if vim.fn.filereadable(custom_config_path) == 0 then
     return config

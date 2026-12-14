@@ -1,8 +1,8 @@
 local M = {}
 
-local package_path = vim.fn.stdpath("data") .. "/site"
-local pack_path = package_path .. "/pack/core/opt"
-local manager_path = package_path .. "/pack/ceras/opt/mini.deps"
+local package_path = vim.fs.joinpath(vim.fn.stdpath("data"), "site")
+local pack_path = vim.fs.joinpath(package_path, "pack", "core", "opt")
+local manager_path = vim.fs.joinpath(package_path, "pack", "ceras", "opt", "mini.deps")
 
 local deps
 
@@ -15,7 +15,7 @@ local setup_deps = function(install)
                 error("Git is required to install mini.deps")
             end
 
-            vim.fn.mkdir(vim.fn.fnamemodify(manager_path, ":h"), "p")
+            vim.fn.mkdir(vim.fs.dirname(manager_path), "p")
 
             local output = vim.fn.system({
                 "git",
@@ -87,7 +87,7 @@ M.load = function(spec, mode)
             if vim.pack then
                 vim.pack.add({ get_pack_spec(spec) }, { load = false })
 
-                return vim.fn.isdirectory(pack_path .. "/" .. spec.name) == 1
+                return vim.fn.isdirectory(vim.fs.joinpath(pack_path, spec.name)) == 1
             end
 
             deps.add(get_deps_spec(spec), { bang = true })
