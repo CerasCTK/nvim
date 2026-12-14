@@ -1,5 +1,3 @@
-local compat = require("ceras.environment.compat")
-
 -- Disable unused providers
 vim.g.loaded_node_provider = 0
 vim.g.loaded_perl_provider = 0
@@ -83,7 +81,7 @@ local is_ssh = vim.env.SSH_CONNECTION ~= nil
 if is_ssh then
     local has_ssh_terminal = vim.env.SSH_TTY ~= nil
 
-    if has_ssh_terminal and compat.has("0.10") and vim.g.clipboard == nil then
+    if has_ssh_terminal and vim.g.clipboard == nil then
         local osc52 = require("vim.ui.clipboard.osc52")
 
         vim.g.clipboard = {

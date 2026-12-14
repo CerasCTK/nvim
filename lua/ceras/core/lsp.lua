@@ -171,18 +171,7 @@ M.get_clients = function(bufnr, method)
         bufnr = vim.api.nvim_get_current_buf()
     end
 
-    if vim.lsp.get_clients then
-        return vim.lsp.get_clients({ bufnr = bufnr, method = method })
-    end
-
-    -- Fallback for Neovim versions before 0.10.
-    ---@diagnostic disable-next-line: deprecated
-    local clients = vim.lsp.get_active_clients({ bufnr = bufnr })
-    if not method then return clients end
-
-    return vim.tbl_filter(function(client)
-        return client.supports_method(method)
-    end, clients)
+    return vim.lsp.get_clients({ bufnr = bufnr, method = method })
 end
 
 return M

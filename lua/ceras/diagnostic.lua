@@ -1,4 +1,3 @@
-local compat = require("ceras.environment.compat")
 local diagnostic = vim.diagnostic
 
 diagnostic.config({
@@ -51,23 +50,6 @@ local keymaps = {
         desc = "List diagnostics in Quickfix",
     },
 }
-
-if not compat.has("0.10") then
-    keymaps["[d"] = {
-        action = jump(-1),
-        desc = "Jump to previous diagnostic",
-    }
-    keymaps["]d"] = {
-        action = jump(1),
-        desc = "Jump to next diagnostic",
-    }
-    keymaps["<c-w>d"] = {
-        action = function()
-            diagnostic.open_float({ scope = "cursor" })
-        end,
-        desc = "Show diagnostics at cursor",
-    }
-end
 
 for key, spec in pairs(keymaps) do
     if next(vim.fn.maparg(key, "n", false, true)) == nil then

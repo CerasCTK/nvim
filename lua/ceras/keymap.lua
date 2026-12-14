@@ -1,5 +1,3 @@
-local compat = require("ceras.environment.compat")
-
 vim.g.mapleader = " "
 
 vim.keymap.set("i", "jk", "<esc>", { desc = "Quick exit insert mode" })
@@ -189,10 +187,8 @@ vim.keymap.set("n", "zk", "zckzOzz", { desc = "Close current fold and move to pr
 
 vim.keymap.set("n", "<leader>i", vim.show_pos, { desc = "Show syntax highlight under cursor" })
 
-if compat.has("0.10") then
-    vim.keymap.set("n", "gco", "o<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add comment below" })
-    vim.keymap.set("n", "gcO", "O<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add comment above" })
-end
+vim.keymap.set("n", "gco", "o<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add comment below" })
+vim.keymap.set("n", "gcO", "O<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add comment above" })
 
 vim.keymap.set(
     { "n", "x" },

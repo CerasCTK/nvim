@@ -33,7 +33,7 @@ end
 local has_marker = function(path, marker)
     local marker_path = path:gsub("/$", "") .. "/" .. marker
 
-    return compat.uv.fs_stat(marker_path) ~= nil
+    return vim.uv.fs_stat(marker_path) ~= nil
 end
 
 M.setup_editorconfig = function()

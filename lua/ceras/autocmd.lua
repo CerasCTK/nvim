@@ -19,7 +19,7 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 
         if has_uri_scheme then return end
 
-        local absolute_path = compat.uv.fs_realpath(path) or path
+        local absolute_path = vim.uv.fs_realpath(path) or path
         local parent_directory = vim.fn.fnamemodify(absolute_path, ":p:h")
 
         vim.fn.mkdir(parent_directory, "p")
@@ -267,7 +267,7 @@ local send_terminal_sequence = function(sequence)
         return true
     end
 
-    if compat.uv.guess_handle(1) ~= "tty" then return false end
+    if vim.uv.guess_handle(1) ~= "tty" then return false end
 
     for _, ui in ipairs(vim.api.nvim_list_uis()) do
         if ui.chan == 1 and ui.stdout_tty then

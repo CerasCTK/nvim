@@ -44,7 +44,6 @@ local config = {
             {
                 src = "https://github.com/nvim-treesitter/nvim-treesitter-context",
                 version = "master",
-                enabled = compat.has("0.10"),
                 config = "treesitter-context",
             },
         },
