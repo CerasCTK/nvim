@@ -1,15 +1,43 @@
 local config = require("ceras.config")
+local platform = require("ceras.environment.platform")
 
 local M = {}
 
 local supported_modes = { "auto", "git", "file", "manual" }
 local selectable_modes = vim.list_extend({ "inherit" }, supported_modes)
 
-local root_markers = {
-    ".git",
-    "package.json",
-    "build/compile_commands.json",
-}
+local root_markers = {}
+
+local marker_key = function(path)
+    return platform.is_windows and path:lower() or path
+end
+
+local add_marker = function(marker)
+    if type(marker) ~= "string" or marker == "" then return end
+
+    marker = marker:gsub("\\", "/")
+
+    -- Require relative paths. Surround the marker with slashes so the last
+    -- check also rejects "." and ".." as the first or last path component.
+    if marker:match("^/")
+        or marker:match("^%a:")
+        or marker:match("/$")
+        or marker:find("//", 1, true)
+        or ("/" .. marker .. "/"):find("/%.%.?/")
+    then
+        return
+    end
+
+    root_markers[marker_key(marker)] = marker
+end
+
+for _, marker in ipairs(config.workspace.root_markers) do
+    add_marker(marker)
+end
+
+for _, marker in ipairs(config.workspace.extra_root_markers) do
+    add_marker(marker)
+end
 
 local config_path = vim.fs.normalize(vim.fn.stdpath("config"))
 
@@ -62,6 +90,21 @@ local resolve_root = function(bufnr, mode)
     return root
 end
 
+M.is_root_marker = function(filename)
+    local path = marker_key(filename:gsub("\\", "/"))
+
+    -- Git mode always recognizes .git independently of auto mode.
+    if vim.fs.basename(path) == ".git" then return true end
+
+    for marker in pairs(root_markers) do
+        if path == marker or vim.endswith(path, "/" .. marker) then
+            return true
+        end
+    end
+
+    return false
+end
+
 M.invalidate_cache = function(bufnr)
     if bufnr then
         root_cache[bufnr] = nil
@@ -102,7 +145,7 @@ M.find_project_root = function(bufnr)
             end
         end
 
-        for _, marker in ipairs(root_markers) do
+        for _, marker in pairs(root_markers) do
             if vim.uv.fs_stat(vim.fs.joinpath(path, marker)) then
                 return path
             end

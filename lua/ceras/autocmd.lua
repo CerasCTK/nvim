@@ -359,9 +359,10 @@ vim.api.nvim_create_autocmd({ "BufWipeout", "BufFilePost" }, {
 
 vim.api.nvim_create_autocmd("BufWritePost", {
     group = workspace_cache_group,
-    pattern = { "package.json", "*/build/compile_commands.json", ".git" },
     desc = "Refresh workspace roots after saving a project marker",
-    callback = function()
+    callback = function(args)
+        if not workspace.is_root_marker(args.match) then return end
+
         workspace.invalidate_cache()
         workspace.update(vim.api.nvim_get_current_buf())
     end,

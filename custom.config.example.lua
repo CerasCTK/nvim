@@ -10,6 +10,22 @@ return {
         -- Supported modes: auto, git, file, manual.
         -- default_mode = "auto",
 
+        -- Replace the default project root markers.
+        -- Paths are relative to the project root and interpreted literally.
+        -- root_markers = {
+        --     ".git",
+        --     "package.json",
+        --     "build/compile_commands.json",
+        -- },
+
+        -- Extend the configured root markers without replacing them.
+        -- extra_root_markers = {
+        --     "Cargo.toml",
+        --     "go.mod",
+        --     "pyproject.toml",
+        --     "CMakeLists.txt",
+        -- },
+
         -- Direct children of these directories are treated as project roots.
         -- projects_directories = {
         --     "~/Workspace",

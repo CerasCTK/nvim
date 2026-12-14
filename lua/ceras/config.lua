@@ -3,6 +3,17 @@ local compat = require("ceras.environment.compat")
 local config = {
     workspace = {
         default_mode = "auto",
+
+        -- Literal paths relative to the project root.
+        root_markers = {
+            ".git",
+            "package.json",
+            "build/compile_commands.json",
+        },
+
+        -- Additional markers without replacing the defaults.
+        extra_root_markers = {},
+
         -- Direct children of these directories are treated as project roots.
         -- Set this in custom.config.lua if needed.
         -- The `projects_directory` setting is still supported.
