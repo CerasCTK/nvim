@@ -314,3 +314,21 @@ vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter" }, {
         workspace.update(args.buf)
     end,
 })
+
+local workspace_cache_group = vim.api.nvim_create_augroup("WorkspaceCache", { clear = true })
+
+vim.api.nvim_create_autocmd({ "BufWipeout", "BufFilePost" }, {
+    group = workspace_cache_group,
+    desc = "Clear the cached workspace root when a buffer is wiped or renamed",
+    callback = function(args)
+        workspace.invalidate_cache(args.buf)
+    end,
+})
+
+vim.api.nvim_create_autocmd("FocusGained", {
+    group = workspace_cache_group,
+    desc = "Clear all cached workspace roots when Neovim regains focus",
+    callback = function()
+        workspace.invalidate_cache()
+    end,
+})

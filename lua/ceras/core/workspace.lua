@@ -1,10 +1,49 @@
-local compat = require("ceras.environment.compat")
 local config = require("ceras.config")
 
 local M = {}
 
 local supported_modes = { "auto", "git", "file", "manual" }
 local selectable_modes = vim.list_extend({ "inherit" }, supported_modes)
+
+local root_cache = {}
+
+local resolve_root = function(bufnr, mode)
+    local filename = vim.api.nvim_buf_get_name(bufnr)
+    local cached = root_cache[bufnr]
+
+    if cached
+        and cached.filename == filename
+        and cached.mode == mode
+    then
+        return cached.root
+    end
+
+    local root
+
+    if mode == "auto" then
+        root = M.find_project_root(bufnr) or M.get_file_directory(bufnr)
+    elseif mode == "git" then
+        root = M.find_git_root(bufnr)
+    elseif mode == "file" then
+        root = M.get_file_directory(bufnr)
+    end
+
+    root_cache[bufnr] = {
+        filename = filename,
+        mode = mode,
+        root = root,
+    }
+
+    return root
+end
+
+M.invalidate_cache = function(bufnr)
+    if bufnr then
+        root_cache[bufnr] = nil
+    else
+        root_cache = {}
+    end
+end
 
 local mode_descriptions = {
     inherit = "Follow project preference or default mode",
@@ -13,28 +52,6 @@ local mode_descriptions = {
     file = "Current file directory",
     manual = "Disable automatic directory switching",
 }
-
-local find_root = function(bufnr, matches)
-    local filename = vim.api.nvim_buf_get_name(bufnr)
-
-    if filename == "" then return nil end
-
-    filename = vim.fs.normalize(filename, { expand_env = false })
-
-    for path in vim.fs.parents(filename) do
-        if vim.fn.isdirectory(path) == 1 and matches(path) then
-            return path
-        end
-    end
-
-    return nil
-end
-
-local has_marker = function(path, marker)
-    local marker_path = path:gsub("/$", "") .. "/" .. marker
-
-    return vim.uv.fs_stat(marker_path) ~= nil
-end
 
 M.setup_editorconfig = function()
     require("editorconfig").properties.nvim_workspace_mode = function(_, value)
@@ -47,7 +64,13 @@ M.setup_editorconfig = function()
 end
 
 M.find_project_root = function(bufnr)
-    local patterns = {
+    local filename = vim.api.nvim_buf_get_name(bufnr)
+
+    if filename == "" then return end
+
+    filename = vim.fs.normalize(filename, { expand_env = false })
+
+    local root_markers = {
         ".git",
         "package.json",
         "build/compile_commands.json",
@@ -55,35 +78,35 @@ M.find_project_root = function(bufnr)
 
     local config_path = vim.fs.normalize(vim.fn.stdpath("config"))
 
-    local parent_paths = { vim.fs.normalize("~/.config") }
+    local project_parents = {
+        [vim.fs.normalize("~/.config")] = true,
+    }
 
-    local projects_directories = config.workspace.projects_directories or { config.workspace.projects_directory }
+    local directories = config.workspace.projects_directories or { config.workspace.projects_directory }
 
-    for _, directory in ipairs(projects_directories) do
+    for _, directory in ipairs(directories) do
         if type(directory) == "string" and directory ~= "" then
-            table.insert(parent_paths, vim.fs.normalize(directory))
+            project_parents[vim.fs.normalize(directory)] = true
         end
     end
 
-    return find_root(bufnr, function(path)
-        for _, pattern in ipairs(patterns) do
-            if has_marker(path, pattern) then
-                return true
+    for path in vim.fs.parents(filename) do
+        if path == config_path or project_parents[vim.fs.dirname(path)] then
+            if vim.fn.isdirectory(path) == 1 then
+                return path
             end
         end
 
-        if path == config_path then
-            return true
+        for _, marker in ipairs(root_markers) do
+            if vim.uv.fs_stat(vim.fs.joinpath(path, marker)) then
+                return path
+            end
         end
-
-        return vim.tbl_contains(parent_paths, vim.fs.dirname(path))
-    end)
+    end
 end
 
 M.find_git_root = function(bufnr)
-    return find_root(bufnr, function(path)
-        return has_marker(path, ".git")
-    end)
+    return vim.fs.root(bufnr, ".git")
 end
 
 M.get_file_directory = function(bufnr)
@@ -129,15 +152,7 @@ M.update = function(bufnr)
 
     if mode == "manual" then return end
 
-    local root
-
-    if mode == "auto" then
-        root = M.find_project_root(bufnr) or M.get_file_directory(bufnr)
-    elseif mode == "git" then
-        root = M.find_git_root(bufnr)
-    elseif mode == "file" then
-        root = M.get_file_directory(bufnr)
-    end
+    local root = resolve_root(bufnr, mode)
 
     if not root then
         return nil, mode == "git" and "No Git repository found" or "Cannot resolve workspace root"
@@ -145,6 +160,12 @@ M.update = function(bufnr)
 
     if vim.fn.isdirectory(root) ~= 1 then
         return nil, "Workspace directory does not exist"
+    end
+
+    if vim.fn.haslocaldir() == 1
+        and vim.fs.normalize(vim.fn.getcwd()) == root
+    then
+        return root
     end
 
     vim.cmd.lcd({
