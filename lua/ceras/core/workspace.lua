@@ -239,18 +239,20 @@ M.select_mode = function()
     local current_mode = M.get_mode()
     local selected_mode = vim.w.workspace_mode or "inherit"
 
+    local label = selected_mode == "inherit" and ("inherit → " .. current_mode) or selected_mode
+
     vim.ui.select(
         selectable_modes,
         {
-            prompt = "Select workspace mode (current: " .. current_mode .. ")",
+            prompt = "Select workspace mode (current: " .. label .. ")",
             format_item = function(mode)
-                local label = mode .. " - " .. mode_descriptions[mode]
+                local per_mode_label = mode .. " - " .. mode_descriptions[mode]
 
                 if mode == selected_mode then
-                    label = label .. " (selected)"
+                    per_mode_label = per_mode_label .. " (selected)"
                 end
 
-                return label
+                return per_mode_label
             end,
         },
         function(choice)

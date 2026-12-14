@@ -376,3 +376,20 @@ vim.api.nvim_create_autocmd("FocusGained", {
         workspace.update(vim.api.nvim_get_current_buf())
     end,
 })
+
+vim.api.nvim_create_autocmd("WinNew", {
+    group = vim.api.nvim_create_augroup("WorkspaceSplit", { clear = true }),
+    desc = "Inherit the source window workspace override before entering a split",
+    callback = function()
+        local source = vim.fn.win_getid(vim.fn.winnr("#"))
+        if source == 0 or source == vim.api.nvim_get_current_win() then return end
+
+        if vim.api.nvim_win_get_buf(source) ~= vim.api.nvim_get_current_buf() then return end
+
+        if vim.api.nvim_win_get_config(0).relative ~= "" then return end
+
+        if vim.api.nvim_win_get_config(source).relative ~= "" then return end
+
+        vim.w.workspace_mode = vim.w[source].workspace_mode
+    end,
+})
