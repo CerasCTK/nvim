@@ -55,41 +55,6 @@ end
 
 local root_cache = {}
 
-local resolve_root = function(bufnr, mode)
-    local filename = vim.api.nvim_buf_get_name(bufnr)
-    local cached = root_cache[bufnr]
-
-    if cached
-        and cached.filename == filename
-        and cached.mode == mode
-    then
-        return cached.root
-    end
-
-    local root
-
-    if mode == "auto" then
-        root = M.find_project_root(bufnr) or M.get_file_directory(bufnr)
-    elseif mode == "git" then
-        root = M.find_git_root(bufnr)
-    elseif mode == "file" then
-        root = M.get_file_directory(bufnr)
-    end
-
-    if not root then
-        root_cache[bufnr] = nil
-        return nil
-    end
-
-    root_cache[bufnr] = {
-        filename = filename,
-        mode = mode,
-        root = root,
-    }
-
-    return root
-end
-
 M.is_root_marker = function(filename)
     local path = marker_key(filename:gsub("\\", "/"))
 
@@ -131,11 +96,7 @@ M.setup_editorconfig = function()
     end
 end
 
-M.find_project_root = function(bufnr)
-    local filename = vim.api.nvim_buf_get_name(bufnr)
-
-    if filename == "" then return end
-
+local find_project_root = function(filename)
     filename = vim.fs.normalize(filename, { expand_env = false })
 
     for path in vim.fs.parents(filename) do
@@ -153,16 +114,48 @@ M.find_project_root = function(bufnr)
     end
 end
 
-M.find_git_root = function(bufnr)
-    return vim.fs.root(bufnr, ".git")
-end
+local resolve_root = function(bufnr, filename, mode)
+    local cached = root_cache[bufnr]
 
-M.get_file_directory = function(bufnr)
-    local filename = vim.api.nvim_buf_get_name(bufnr)
+    if cached
+        and cached.filename == filename
+        and cached.mode == mode
+        and vim.fn.isdirectory(cached.root) == 1
+    then
+        return cached.root
+    end
 
-    if filename == "" then return nil end
+    root_cache[bufnr] = nil
 
-    return vim.fs.dirname(filename)
+    local root
+
+    if mode == "auto" then
+        root = find_project_root(filename) or vim.fs.dirname(filename)
+    elseif mode == "git" then
+        root = vim.fs.root(bufnr, ".git")
+    elseif mode == "file" then
+        root = vim.fs.dirname(filename)
+    end
+
+    if not root then
+        if mode == "git" then
+            return nil, "No Git repository found"
+        end
+
+        return nil, "Cannot resolve workspace root"
+    end
+
+    if vim.fn.isdirectory(root) ~= 1 then
+        return nil, "Workspace directory does not exist"
+    end
+
+    root_cache[bufnr] = {
+        filename = filename,
+        mode = mode,
+        root = root,
+    }
+
+    return root
 end
 
 M.get_project_mode = function(bufnr)
@@ -192,7 +185,9 @@ M.update = function(bufnr)
         return nil, "Cannot resolve workspace for special buffers"
     end
 
-    if vim.api.nvim_buf_get_name(bufnr) == "" then
+    local filename = vim.api.nvim_buf_get_name(bufnr)
+
+    if filename == "" then
         return nil, "Current buffer has no file name"
     end
 
@@ -200,21 +195,9 @@ M.update = function(bufnr)
 
     if mode == "manual" then return end
 
-    local root = resolve_root(bufnr, mode)
-    if root and vim.fn.isdirectory(root) ~= 1 then
-        M.invalidate_cache(bufnr)
+    local root, err = resolve_root(bufnr, filename, mode)
 
-        root = resolve_root(bufnr, mode)
-
-        if root and vim.fn.isdirectory(root) ~= 1 then
-            M.invalidate_cache(bufnr)
-            return nil, "Workspace directory does not exist"
-        end
-    end
-
-    if not root then
-        return nil, mode == "git" and "No Git repository found" or "Cannot resolve workspace root"
-    end
+    if not root then return nil, err end
 
     if vim.fn.haslocaldir() == 1
         and vim.fs.normalize(vim.fn.getcwd(), { expand_env = false }) == root
