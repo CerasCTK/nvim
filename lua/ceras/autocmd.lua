@@ -176,12 +176,21 @@ vim.api.nvim_create_autocmd({ "BufWinEnter", "FileType" }, {
             local has_compatible_manual_folding = foldmethod == "manual" and (foldexpr == "0" or foldexpr == treesitter_foldexpr)
             local has_treesitter_folding = foldmethod == "expr" and foldexpr == treesitter_foldexpr
 
-            if lang and has_compatible_manual_folding then
+            local managed = vim.w[winid].ceras_fold_buf == bufnr
+            local reset_by_ftplugin = managed and foldmethod == "expr" and foldexpr == "0"
+
+            if lang and (has_compatible_manual_folding or reset_by_ftplugin) then
                 vim.api.nvim_set_option_value("foldexpr", treesitter_foldexpr, opts)
                 vim.api.nvim_set_option_value("foldmethod", "expr", opts)
-            elseif not lang and has_treesitter_folding then
+
+                vim.w[winid].ceras_fold_buf = bufnr
+            elseif not lang and managed and (has_treesitter_folding or reset_by_ftplugin) then
                 vim.api.nvim_set_option_value("foldmethod", "manual", opts)
                 vim.api.nvim_set_option_value("foldexpr", "0", opts)
+
+                vim.w[winid].ceras_fold_buf = nil
+            elseif not has_treesitter_folding then
+                vim.w[winid].ceras_fold_buf = nil
             end
         end
     end,
