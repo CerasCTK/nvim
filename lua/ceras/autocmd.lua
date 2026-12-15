@@ -84,8 +84,10 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
+local auto_read_group = vim.api.nvim_create_augroup("AutoRead", { clear = true })
+
 vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHoldI" }, {
-    group = vim.api.nvim_create_augroup("AutoRead", { clear = true }),
+    group = auto_read_group,
     desc = "Automatically reload buffers when file changes are detected on disk",
     callback = function(args)
         if vim.fn.getcmdtype() ~= "" then return end
@@ -101,6 +103,31 @@ vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHo
 
         vim.cmd("checktime " .. bufnr)
     end,
+})
+
+vim.api.nvim_create_autocmd({ "TermLeave", "TermClose" }, {
+    group = auto_read_group,
+    desc = "Check visible files for external changes after terminal activity",
+    callback = vim.schedule_wrap(function()
+        if vim.fn.getcmdtype() ~= "" then return end
+
+        -- Multiple windows can display the same buffer.
+        local visible_buffers = {}
+
+        for _, winid in ipairs(vim.api.nvim_list_wins()) do
+            local bufnr = vim.api.nvim_win_get_buf(winid)
+            visible_buffers[bufnr] = true
+        end
+
+        for bufnr in pairs(visible_buffers) do
+            local buffer_options = vim.bo[bufnr]
+            local is_file = buffer_options.buftype == "" and vim.api.nvim_buf_get_name(bufnr) ~= ""
+
+            if is_file and not buffer_options.modified then
+                vim.cmd("checktime " .. bufnr)
+            end
+        end
+    end),
 })
 
 vim.api.nvim_create_autocmd("BufWritePre", {
