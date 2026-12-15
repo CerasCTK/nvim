@@ -55,15 +55,32 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
     end,
 })
 
+local close_special_window = function()
+    local is_floating = vim.api.nvim_win_get_config(0).relative ~= ""
+    local is_single_window = vim.fn.winlayout()[1] == "leaf"
+    local is_last_tabpage = vim.fn.tabpagenr("$") == 1
+
+    if not is_floating and is_single_window and is_last_tabpage then
+        vim.cmd.bdelete()
+    else
+        vim.cmd.close()
+    end
+end
+
 vim.api.nvim_create_autocmd("FileType", {
     group = vim.api.nvim_create_augroup("FastCloseWindow", { clear = true }),
     desc = "Close special windows using 'q' key",
-    pattern = { "help", "man", "qf" },
+    pattern = { "help", "man", "qf", "checkhealth" },
     callback = function(args)
         local bufnr = args.buf
+        local buffer_options = vim.bo[bufnr]
 
-        vim.bo[bufnr].buflisted = false
-        vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = bufnr, desc = "Close special window" })
+        if buffer_options.buftype == "" then return end
+        if buffer_options.buftype == "terminal" then return end
+
+        buffer_options.buflisted = false
+
+        vim.keymap.set("n", "q", close_special_window, { buffer = bufnr, desc = "Close special window" })
     end,
 })
 
