@@ -25,6 +25,29 @@ end, { desc = "Save current file" })
 
 vim.keymap.set("n", "<leader>bn", "<cmd>enew<cr>", { desc = "New empty buffer" })
 
+vim.keymap.set("n", "<leader>hh", function()
+    local topic = vim.fn.expand("<cword>")
+
+    if topic == "" then
+        vim.notify("No word under cursor", vim.log.levels.WARN, { title = "Help" })
+        return
+    end
+
+    local ok, err = pcall(vim.cmd.help, { args = { topic }, magic = { bar = false } })
+    if not ok then
+        vim.notify(tostring(err), vim.log.levels.WARN, { title = "Help" })
+    end
+end, { desc = "Open Neovim help for the word under cursor" })
+
+vim.keymap.set("n", "<leader>hm", function()
+    if vim.fn.exists(":Man") ~= 2 or vim.fn.executable("man") ~= 1 then
+        vim.notify("Manual pages are unavailable", vim.log.levels.WARN, { title = "Man" })
+        return
+    end
+
+    vim.cmd.Man()
+end, { desc = "Open the manual page for the word under cursor" })
+
 vim.keymap.set(
     { "n", "x" },
     "j",
