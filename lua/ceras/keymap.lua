@@ -3,21 +3,27 @@ vim.g.mapleader = " "
 vim.keymap.set("i", "jk", "<esc>", { desc = "Quick exit insert mode" })
 vim.keymap.set("x", "<c-j><c-k>", "<esc>", { desc = "Quick exit visual mode" })
 
-vim.keymap.set(
-    { "i", "n", "x" },
-    "<c-a>",
-    "<esc>ggVG",
-    { desc = "Select all content in current buffer (Visual mode)" }
-)
-
-vim.keymap.set(
-    "s",
-    "<c-a>",
-    "<esc>ggVG<c-g>",
-    { desc = "Select all content in current buffer (Select mode)" }
-)
-
 vim.keymap.set("n", "<esc>", "<cmd>noh<cr>", { desc = "Clear highlight search result" })
+
+vim.keymap.set({ "n", "x" }, "<c-s>", function()
+    if vim.bo.buftype ~= "" then return end
+
+    if vim.api.nvim_buf_get_name(0) == "" then
+        vim.notify("Use :write {filename} to save this buffer", vim.log.levels.WARN, { title = "Save" })
+
+        return
+    end
+
+    if vim.bo.readonly then
+        vim.notify("Buffer is read-only", vim.log.levels.WARN, { title = "Save" })
+
+        return
+    end
+
+    vim.cmd.write()
+end, { desc = "Save current file" })
+
+vim.keymap.set("n", "<leader>bn", "<cmd>enew<cr>", { desc = "New empty buffer" })
 
 vim.keymap.set(
     { "n", "x" },
