@@ -61,7 +61,19 @@ blink.setup({
         implementation = rust_library and "prefer_rust" or "lua",
         prebuilt_binaries = { download = false },
     },
-    cmdline = { enabled = false },
+    cmdline = {
+        keymap = {
+            ["<Left>"] = false,
+            ["<Right>"] = false,
+        },
+        completion = {
+            list = {
+                selection = { preselect = false },
+            },
+            menu = { auto_show = true },
+            ghost_text = { enabled = false },
+        },
+    },
     completion = {
         list = {
             selection = { preselect = false, auto_insert = false },
