@@ -1,0 +1,23 @@
+{
+    "Responsive media queries": {
+        "prefix": "rps",
+        "body": [
+            "@media only screen and (min-width: 640px) {",
+            "\t$1",
+            "}",
+            "",
+            "@media only screen and (min-width: 768px) {",
+            "\t$2",
+            "}",
+            "",
+            "@media only screen and (min-width: 1024px) {",
+            "\t$3",
+            "}",
+            "",
+            "@media only screen and (min-width: 1280px) {",
+            "\t$4",
+            "}$0"
+        ],
+        "description": "Insert responsive media queries"
+    }
+}

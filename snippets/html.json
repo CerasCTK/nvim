@@ -1,0 +1,14 @@
+{
+    "Social meta tags": {
+        "prefix": "smeta",
+        "body": [
+            "<meta name=\"author\" content=\"${1:Author}\" />",
+            "<meta name=\"copyright\" content=\"${2:Copyright}\" />",
+            "<meta name=\"email\" content=\"${3:Email}\" />",
+            "<meta name=\"Charset\" content=\"${4:UTF-8}\" />",
+            "<meta name=\"Distribution\" content=\"${5:Global}\" />",
+            "<meta name=\"Robots\" content=\"${6:noindex}\" />$0"
+        ],
+        "description": "Insert document metadata"
+    }
+}

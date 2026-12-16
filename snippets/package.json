@@ -1,0 +1,22 @@
+{
+    "contributes": {
+        "snippets": [
+            {
+                "language": ["c", "cpp"],
+                "path": "./c.json"
+            },
+            {
+                "language": "html",
+                "path": "./html.json"
+            },
+            {
+                "language": "css",
+                "path": "./css.json"
+            },
+            {
+                "language": "scss",
+                "path": "./scss.json"
+            }
+        ]
+    }
+}

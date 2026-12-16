@@ -1,0 +1,11 @@
+{
+    "Typedef struct": {
+        "prefix": "ts",
+        "body": [
+            "typedef struct ${1:struct_name} {",
+            "\t$2",
+            "} $1;$0"
+        ],
+        "description": "Declare a typedef struct"
+    }
+}
