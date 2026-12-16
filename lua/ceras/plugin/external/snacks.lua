@@ -15,16 +15,33 @@ local winbar = function(index)
     local labels = {}
 
     for i, source in ipairs(sources) do
-        local hl = i == index and "Title" or "Comment"
-        labels[i] = "%#" .. hl .. "#" .. source.label .. "%*"
+        if i == index then
+            labels[i] = "%#Title#/ " .. source.label .. " \\%*"
+        else
+            labels[i] = "%#Comment#" .. source.label .. "%*"
+        end
     end
 
-    return "%=" .. table.concat(labels, " / ") .. "%="
+    return "%=" .. table.concat(labels, "  ") .. "%="
 end
 
 local get_explorer = function()
     for _, picker in ipairs(snacks.picker.get()) do
         if picker.opts.actions.next_explorer_source then return picker end
+    end
+end
+
+local mark_duplicate = function(item, ctx)
+    ctx.meta.names = ctx.meta.names or {}
+
+    local name = vim.fs.basename(item.name)
+    local previous = ctx.meta.names[name]
+
+    if previous then
+        previous.duplicate = true
+        item.duplicate = true
+    else
+        ctx.meta.names[name] = item
     end
 end
 
@@ -34,6 +51,13 @@ local format_buffer = function(item, picker)
 
     if item.info.changed == 1 then
         table.insert(row, { "●", "DiagnosticWarn" })
+    end
+
+    if item.duplicate then
+        local dir = vim.fn.fnamemodify(item.name, ":~:.:h")
+        local hint = item.name == "" and "#" .. item.buf or vim.fn.pathshorten(dir)
+
+        table.insert(row, { " " .. hint, "SnacksPickerDir" })
     end
 
     return row
@@ -109,9 +133,30 @@ local function toggle_explorer(index, step)
         },
     }
 
-    if source == "buffers" then
+    if source == "explorer" then
+        opts.icons = {
+            files = {
+                dir = "▸ 󰉋 ",
+                dir_open = "▾ 󰝰 ",
+            },
+            diagnostics = {
+                Error = "   ",
+                Warn = "   ",
+                Hint = "   ",
+                Info = "   ",
+            },
+        }
+    elseif source == "buffers" then
+        opts.transform = mark_duplicate
         opts.format = format_buffer
         opts.formatters = { file = { filename_only = true } }
+    elseif source == "git_status" then
+        opts.formatters = {
+            file = {
+                filename_first = true,
+                min_width = 15,
+            },
+        }
     end
 
     -- Let Snacks dispose of the previous layout before opening another source.
