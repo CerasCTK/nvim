@@ -8,6 +8,13 @@ blink.setup({
         list = {
             selection = { preselect = false, auto_insert = false },
         },
+        menu = {
+            max_height = vim.o.pumheight,
+            winblend = vim.o.pumblend,
+        },
+        documentation = {
+            auto_show = true,
+        },
     },
 })
 
