@@ -79,9 +79,15 @@ blink.setup({
             selection = { preselect = false, auto_insert = false },
         },
         menu = {
+            border = "rounded",
             max_height = vim.o.pumheight,
             winblend = vim.o.pumblend,
             draw = {
+                columns = {
+                    { "kind_icon" },
+                    { "label", "label_description", gap = 1 },
+                    { "kind" },
+                },
                 components = {
                     kind_icon = kind_icon,
                 },
@@ -89,6 +95,9 @@ blink.setup({
         },
         documentation = {
             auto_show = true,
+            window = {
+                border = "rounded",
+            },
         },
     },
 })
