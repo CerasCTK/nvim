@@ -25,6 +25,8 @@ vim.opt.fillchars = {
 
 vim.opt.signcolumn = "yes"
 
+-- Native completion
+vim.opt.completeopt = { "menu", "menuone", "noselect", "popup" }
 vim.opt.pumheight = 15
 vim.opt.pumblend = 10
 

@@ -5,6 +5,15 @@ vim.keymap.set("x", "<c-j><c-k>", "<esc>", { desc = "Quick exit visual mode" })
 
 vim.keymap.set("n", "<esc>", "<cmd>noh<cr>", { desc = "Clear highlight search result" })
 
+vim.keymap.set("i", "<C-Space>", function()
+    if vim.fn.pumvisible() == 1 then return "" end
+
+    -- Use the buffer's LSP or filetype completion when available.
+    if vim.bo.omnifunc ~= "" then return "<C-x><C-o>" end
+
+    return "<C-n>"
+end, { expr = true, desc = "Trigger native completion" })
+
 vim.keymap.set({ "n", "x" }, "<c-s>", function()
     if vim.bo.buftype ~= "" then return end
 
