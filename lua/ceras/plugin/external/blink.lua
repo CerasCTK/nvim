@@ -1,7 +1,7 @@
 local compat = require("ceras.environment.compat")
 local blink = require("blink.cmp")
 
-local hex_color = function (text)
+local hex_color = function(text)
     if type(text) ~= "string" then return end
 
     local hex = text:match("#(%x+)%f[^%w_]")
@@ -12,7 +12,7 @@ local hex_color = function (text)
 end
 
 local item_color = function(ctx)
-    if ctx.kind ~= "Color" then return end
+    if ctx.kind ~= "Color" or ctx.item.kind_hl then return end
 
     local item = ctx.item
     local doc = item.documentation
