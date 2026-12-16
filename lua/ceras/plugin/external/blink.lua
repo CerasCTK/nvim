@@ -1,6 +1,56 @@
 local compat = require("ceras.environment.compat")
 local blink = require("blink.cmp")
 
+local hex_color = function (text)
+    if type(text) ~= "string" then return end
+
+    local hex = text:match("#(%x+)%f[^%w_]")
+    if not hex then return end
+
+    if #hex == 3 then hex = hex:gsub(".", "%0%0") end
+    if #hex == 6 then return hex:upper() end
+end
+
+local item_color = function(ctx)
+    if ctx.kind ~= "Color" then return end
+
+    local item = ctx.item
+    local doc = item.documentation
+    if type(doc) == "table" then doc = doc.value end
+
+    local edit = item.textEdit
+
+    return hex_color(item.label)
+        or hex_color(item.detail)
+        or hex_color(item.insertText)
+        or hex_color(type(edit) == "table" and edit.newText)
+        or hex_color(ctx.label_description)
+        or hex_color(doc)
+end
+
+local kind_icon = {
+    text = function(ctx)
+        local icon = item_color(ctx) and "■" or ctx.kind_icon
+
+        return icon .. ctx.icon_gap
+    end,
+    highlight = function(ctx)
+        local group = ctx.kind_hl
+        local color = item_color(ctx)
+
+        if color then
+            group = "CerasBlinkColor" .. color
+
+            vim.api.nvim_set_hl(0, group, {
+                fg = "#" .. color,
+                default = true,
+            })
+        end
+
+        return { { group = group, priority = 20000 } }
+    end,
+}
+
 blink.setup({
     fuzzy = { implementation = "lua" },
     cmdline = { enabled = false },
@@ -11,6 +61,11 @@ blink.setup({
         menu = {
             max_height = vim.o.pumheight,
             winblend = vim.o.pumblend,
+            draw = {
+                components = {
+                    kind_icon = kind_icon,
+                },
+            },
         },
         documentation = {
             auto_show = true,
