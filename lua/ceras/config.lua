@@ -58,6 +58,10 @@ local config = {
                 config = "treesitter-context",
             },
             {
+                src = "https://github.com/rafamadriz/friendly-snippets",
+                version = "main",
+            },
+            {
                 src = "https://github.com/saghen/blink.cmp",
                 version = "v1",
                 config = "blink",
