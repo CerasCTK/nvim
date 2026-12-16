@@ -57,6 +57,11 @@ local config = {
                 version = "master",
                 config = "treesitter-context",
             },
+            {
+                src = "https://github.com/saghen/blink.cmp",
+                version = "v1",
+                config = "blink",
+            },
         },
     },
     experimental = {
