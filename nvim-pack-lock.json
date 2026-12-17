@@ -24,6 +24,11 @@
       "rev": "5c7b0263797dfd1bd6202f2b219f3b53a80b2187",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter-textobjects",
       "version": "'main'"
+    },
+    "snacks.nvim": {
+      "rev": "c3c86b1f7bd0b5da81f04d6a36b137ae50f2f44e",
+      "src": "https://github.com/folke/snacks.nvim",
+      "version": "'main'"
     }
   }
 }

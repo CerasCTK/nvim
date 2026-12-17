@@ -66,6 +66,11 @@ local config = {
                 version = "v1",
                 config = "blink",
             },
+            {
+                src = "https://github.com/folke/snacks.nvim",
+                version = "main",
+                config = "snacks",
+            },
         },
     },
     experimental = {
