@@ -4,10 +4,19 @@ autopairs.setup({
     enabled = function(bufnr)
         return vim.bo[bufnr].buftype == ""
     end,
-    disable_in_visualblock = true,
     map_cr = vim.fn.maparg("<cr>", "i") == "",
     map_bs = vim.fn.maparg("<bs>", "i") == "",
     break_undo = false,
+})
+
+vim.api.nvim_create_autocmd("ModeChanged", {
+    group = vim.api.nvim_create_augroup("CerasAutopairs", { clear = true }),
+    pattern = "*:i",
+    desc = "Skip automatic pairs only during block insertion",
+    callback = function()
+        ---@diagnostic disable-next-line
+        autopairs.config.disable_in_visualblock = vim.v.event.old_mode == "\22"
+    end,
 })
 
 local skip_escaped_quote = function(opts)
