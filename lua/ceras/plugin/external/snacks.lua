@@ -506,6 +506,7 @@ toggle_explorer = function(index, step)
             list = {
                 wo = { winbar = winbar(index) },
                 keys = {
+                    ["i"] = "confirm",
                     ["gy"] = "copy_relative_path",
                     ["gY"] = "copy_absolute_path",
                     ["P"] = "toggle_preview",
