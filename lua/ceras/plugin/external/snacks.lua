@@ -63,6 +63,49 @@ local format_buffer = function(item, picker)
     return row
 end
 
+local setup_auto_close = function(picker)
+    local function close_if_last(event)
+        if picker.closed or not picker:on_current_tab() then return end
+
+        local editor
+
+        for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+            if win ~= picker.layout.root.win and vim.api.nvim_win_get_config(win).relative == "" then
+                if editor then return end
+
+                editor = win
+            end
+        end
+
+        if event == "QuitPre" then
+            if editor ~= vim.api.nvim_get_current_win() then return end
+
+            -- Remove the sidebar before Neovim decides whether to exit.
+            picker:close()
+            picker.layout:close()
+            return
+        end
+
+        if editor then
+            if event ~= "BufDelete" then return end
+
+            local buf = vim.api.nvim_win_get_buf(editor)
+
+            if vim.bo[buf].buftype ~= "" or vim.bo[buf].modified then return end
+            if vim.api.nvim_buf_get_name(buf) ~= "" then return end
+        end
+
+        picker:close()
+    end
+
+    picker.list.win:on({ "QuitPre", "WinClosed", "BufDelete" }, function(_, ev)
+        if vim.bo[ev.buf].buftype ~= "" then return end
+        if ev.event == "QuitPre" then return close_if_last(ev.event) end
+
+        vim.defer_fn(function() close_if_last(ev.event) end, 0)
+    end)
+end
+
 local function toggle_explorer(index, step)
     if step then index = (index - 1 + step) % #sources + 1 end
 
@@ -105,6 +148,7 @@ local function toggle_explorer(index, step)
         cwd = cwd,
         focus = "list",
         auto_close = false,
+        on_show = setup_auto_close,
         show_empty = true,
         git_status = false,
         jump = { close = true },
