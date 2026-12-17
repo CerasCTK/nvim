@@ -71,6 +71,11 @@ local config = {
                 version = "main",
                 config = "snacks",
             },
+            {
+                src = "https://github.com/windwp/nvim-autopairs",
+                version = "master",
+                config = "autopairs",
+            },
         },
     },
     experimental = {
