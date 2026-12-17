@@ -187,7 +187,6 @@ local function toggle_explorer(index, step)
             list = {
                 wo = { winbar = winbar(index) },
                 keys = {
-                    ["i"] = "confirm",
                     ["P"] = "toggle_preview",
                     ["L"] = "focus_preview",
                     ["<s-cr>"] = { { "pick_editor", "confirm" } },
