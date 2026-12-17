@@ -5,7 +5,54 @@ autopairs.setup({
         return vim.bo[bufnr].buftype == ""
     end,
     disable_in_visualblock = true,
-    map_cr = vim.fn.maparg("<CR>", "i") == "",
-    map_bs = vim.fn.maparg("<BS>", "i") == "",
+    map_cr = vim.fn.maparg("<cr>", "i") == "",
+    map_bs = vim.fn.maparg("<bs>", "i") == "",
     break_undo = false,
 })
+
+if vim.fn.maparg("<space>", "i") ~= "" then
+    return
+end
+
+local Rule = require("nvim-autopairs.rule")
+local cond = require("nvim-autopairs.conds")
+
+local brackets = {
+    ["("] = ")",
+    ["["] = "]",
+    ["{"] = "}",
+}
+
+local is_pair = function(line, left, right)
+    return brackets[line:sub(left, left)] == line:sub(right, right)
+end
+
+local rules = {
+    Rule(" ", " ")
+        :with_pair(function(opts)
+            return is_pair(opts.line, opts.col - 1, opts.col)
+        end)
+        :with_move(function(opts)
+            return vim.tbl_contains(brackets, opts.line:sub(opts.col + 1, opts.col + 1))
+        end)
+        :with_del(function(opts)
+            return is_pair(opts.line, opts.col - 1, opts.col + 2)
+        end)
+        :with_cr(cond.none()),
+}
+
+for open, close in pairs(brackets) do
+    table.insert(
+        rules,
+        Rule(open .. " ", " " .. close)
+            :use_key(close)
+            :with_pair(cond.none())
+            :with_move(cond.done())
+            :with_del(cond.none())
+            :replace_map_cr(function(opts)
+                return "<bs><del>" .. Rule:get_map_cr(opts)
+            end)
+    )
+end
+
+autopairs.add_rules(rules)
