@@ -1,6 +1,11 @@
 local compat = require("ceras.environment.compat")
 
 local config = {
+    color = {
+        scheme = "celour",
+        background = "dark",
+        variant = "corona",
+    },
     workspace = {
         default_mode = "auto",
 
