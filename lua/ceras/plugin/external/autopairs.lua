@@ -23,7 +23,7 @@ local skip_escaped_quote = function(opts)
     local pos = opts.col - 1
     local escaped = false
 
-    while opts.line:sub(pos, pos) == "\\" do
+    while pos > 0 and opts.line:sub(pos, pos) == "\\" do
         escaped = not escaped
         pos = pos - 1
     end
