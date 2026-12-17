@@ -182,12 +182,15 @@ local function can_change(picker, item, to)
 
     local paths = { from, to and path_key(to) }
 
-    for _, buf in ipairs(vim.fn.getbufinfo({ bufmodified = 1 })) do
+    -- Snacks renames the directory on disk but leaves child buffers at their old paths.
+    local filter = item.dir and { bufloaded = 1 } or { bufmodified = 1 }
+    for _, buf in ipairs(vim.fn.getbufinfo(filter)) do
         local name = path_key(buf.name)
 
         for _, path in ipairs(paths) do
             if name == path or (item.dir and vim.startswith(name, path .. "/")) then
-                vim.notify("Save changes first: " .. buf.name, vim.log.levels.WARN)
+                local message = item.dir and "Close this buffer first: " or "Save changes first: "
+                vim.notify(message .. buf.name, vim.log.levels.WARN)
                 return false
             end
         end
