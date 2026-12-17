@@ -75,6 +75,13 @@ blink.setup({
         },
     },
     completion = {
+        accept = {
+            auto_brackets = {
+                semantic_token_resolution = {
+                    blocked_filetypes = { "java", "lua" },
+                },
+            },
+        },
         list = {
             selection = { preselect = false, auto_insert = false },
         },
