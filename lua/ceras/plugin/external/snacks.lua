@@ -140,6 +140,24 @@ local pick_editor = function(picker, item)
     picker.main = win
 end
 
+-- Keep each source's confirm behavior, including directory navigation.
+local guard_confirm = function(opts)
+    local confirm = opts.actions.confirm or snacks.picker.actions.confirm
+
+    opts.actions.confirm = function(picker, item, action)
+        if not item then return end
+
+        local win = picker.main
+        if not item.dir and not is_editor(win, vim.api.nvim_win_get_buf(win)) then
+            if pick_editor(picker, item) then return end
+        end
+
+        return confirm(picker, item, action)
+    end
+
+    return opts
+end
+
 local normalize = function(path)
     return vim.fs.normalize(path, { expand_env = false })
 end
@@ -398,11 +416,7 @@ local configure_source = function(opts, source)
         keys["I"] = "toggle_git_ignored"
         keys["<a-i>"] = "toggle_git_ignored"
 
-        opts.win.input = {
-            keys = {
-                ["<a-i>"] = { "toggle_git_ignored", mode = { "i", "n" } },
-            },
-        }
+        opts.win.input.keys["<a-i>"] = { "toggle_git_ignored", mode = { "i", "n" } }
 
         opts.icons = {
             files = {
@@ -465,6 +479,7 @@ toggle_explorer = function(index, step)
         cwd = cwd,
         focus = "list",
         auto_close = false,
+        config = guard_confirm,
         on_show = setup_explorer,
         show_empty = true,
         git_status = false,
@@ -483,6 +498,11 @@ toggle_explorer = function(index, step)
             prev_explorer_source = function() toggle_explorer(index, -1) end,
         },
         win = {
+            input = {
+                keys = {
+                    ["<s-cr>"] = { { "pick_editor", "confirm" }, mode = { "i", "n" } },
+                },
+            },
             list = {
                 wo = { winbar = winbar(index) },
                 keys = {
