@@ -204,6 +204,28 @@ local function toggle_explorer(index, step)
     }
 
     if source == "explorer" then
+        opts.ignored = true
+        opts.include = { "**/.env*" }
+        opts.exclude = { "**/node_modules" }
+
+        opts.actions.toggle_git_ignored = vim.schedule_wrap(function(current_picker)
+            if current_picker.closed then return end
+
+            -- Only request Git status when hiding ignored files.
+            current_picker.opts.git_status = current_picker.opts.ignored
+            current_picker:action("toggle_ignored")
+        end)
+
+        local keys = opts.win.list.keys
+        keys["I"] = "toggle_git_ignored"
+        keys["<a-i>"] = "toggle_git_ignored"
+
+        opts.win.input = {
+            keys = {
+                ["<a-i>"] = { "toggle_git_ignored", mode = { "i", "n" } },
+            },
+        }
+
         opts.icons = {
             files = {
                 dir = "▸ 󰉋 ",
