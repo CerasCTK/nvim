@@ -1,3 +1,5 @@
+local platform = require("ceras.environment.platform")
+
 ---@type Snacks
 local snacks = require("snacks")
 
@@ -164,6 +166,71 @@ local function copy_path(picker, item, relative)
     vim.fn.setreg(vim.v.register, path, "c")
 end
 
+local function path_key(path)
+    local key = vim.fs.normalize(path, { expand_env = false })
+    return platform.is_windows and key:lower() or key
+end
+
+local function can_change(picker, item, to)
+    if picker.closed then return false end
+
+    local from = path_key(item.file)
+    if from == path_key(picker:cwd()) or #picker:selected() > 0 then
+        vim.notify("Choose a single item below the explorer root", vim.log.levels.WARN)
+        return false
+    end
+
+    local paths = { from, to and path_key(to) }
+
+    for _, buf in ipairs(vim.fn.getbufinfo({ bufmodified = 1 })) do
+        local name = path_key(buf.name)
+
+        for _, path in ipairs(paths) do
+            if name == path or (item.dir and vim.startswith(name, path .. "/")) then
+                vim.notify("Save changes first: " .. buf.name, vim.log.levels.WARN)
+                return false
+            end
+        end
+    end
+
+    return true
+end
+
+local function rename_file(picker, item)
+    if not item then return end
+
+    local from = item.file
+
+    vim.ui.input({
+        prompt = "Rename or move to: ",
+        default = vim.fs.basename(from),
+    }, function(value)
+        if not value or vim.trim(value) == "" then return end
+
+        local to = vim.fs.normalize(vim.fs.dirname(from) .. "/" .. value, { expand_env = false })
+        if to == from or not can_change(picker, item, to) then return end
+
+        local stat, err, code = vim.uv.fs_lstat(to)
+        if stat then
+            return vim.notify("Destination already exists: " .. to, vim.log.levels.WARN)
+        elseif code ~= "ENOENT" then
+            return vim.notify(err or "Cannot check destination", vim.log.levels.ERROR)
+        end
+
+        if vim.fs.normalize(from) ~= from or vim.fs.normalize(to) ~= to then
+            return vim.notify("Snacks would change this path", vim.log.levels.WARN)
+        end
+
+        snacks.rename.rename_file({
+            from = from,
+            to = to,
+            on_rename = function(_, _, ok)
+                if ok and not picker.closed then picker:action("explorer_update") end
+            end,
+        })
+    end)
+end
+
 local function toggle_explorer(index, step)
     if step then index = (index - 1 + step) % #sources + 1 end
 
@@ -257,7 +324,11 @@ local function toggle_explorer(index, step)
             current_picker:action("toggle_ignored")
         end)
 
+        opts.actions.rename_file = rename_file
+
         local keys = opts.win.list.keys
+        keys["r"] = "rename_file"
+        keys["m"] = "rename_file"
         keys["I"] = "toggle_git_ignored"
         keys["<a-i>"] = "toggle_git_ignored"
 
