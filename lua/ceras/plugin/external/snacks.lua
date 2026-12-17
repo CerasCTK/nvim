@@ -63,7 +63,23 @@ local format_buffer = function(item, picker)
     return row
 end
 
-local setup_auto_close = function(picker)
+local function is_editor(win, buf)
+    return vim.bo[buf].buftype == "" and not vim.wo[win].winfixbuf
+end
+
+local setup_explorer = function(picker)
+    if picker.opts.source ~= "explorer" then
+        picker.list.win:on("WinEnter", function(_, ev)
+            if picker.closed or not picker:on_current_tab() then return end
+
+            local win = vim.api.nvim_get_current_win()
+
+            if is_editor(win, ev.buf) and vim.api.nvim_win_get_config(win).relative == "" then
+                picker.main = win
+            end
+        end)
+    end
+
     local function close_if_last(event)
         if picker.closed or not picker:on_current_tab() then return end
 
@@ -109,10 +125,6 @@ end
 local pick_editor = function(picker, item)
     if not item then return true end
     if item.dir then return end
-
-    local function is_editor(win, buf)
-        return vim.bo[buf].buftype == "" and not vim.wo[win].winfixbuf
-    end
 
     local win = snacks.picker.util.pick_win({
         main = picker.main,
@@ -168,7 +180,7 @@ local function toggle_explorer(index, step)
         cwd = cwd,
         focus = "list",
         auto_close = false,
-        on_show = setup_auto_close,
+        on_show = setup_explorer,
         show_empty = true,
         git_status = false,
         jump = { close = true },
