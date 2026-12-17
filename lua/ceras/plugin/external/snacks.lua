@@ -106,6 +106,26 @@ local setup_auto_close = function(picker)
     end)
 end
 
+local pick_editor = function(picker, item)
+    if not item then return true end
+    if item.dir then return end
+
+    local function is_editor(win, buf)
+        return vim.bo[buf].buftype == "" and not vim.wo[win].winfixbuf
+    end
+
+    local win = snacks.picker.util.pick_win({
+        main = picker.main,
+        filter = is_editor,
+    })
+
+    if not win or not is_editor(win, vim.api.nvim_win_get_buf(win)) then
+        return true
+    end
+
+    picker.main = win
+end
+
 local function toggle_explorer(index, step)
     if step then index = (index - 1 + step) % #sources + 1 end
 
@@ -159,6 +179,7 @@ local function toggle_explorer(index, step)
             layout = { width = 35, min_width = 35 },
         },
         actions = {
+            pick_editor = pick_editor,
             next_explorer_source = function() toggle_explorer(index, 1) end,
             prev_explorer_source = function() toggle_explorer(index, -1) end,
         },
@@ -169,6 +190,9 @@ local function toggle_explorer(index, step)
                     ["i"] = "confirm",
                     ["P"] = "toggle_preview",
                     ["L"] = "focus_preview",
+                    ["<s-cr>"] = { { "pick_editor", "confirm" } },
+                    ["<c-s>"] = { { "pick_editor", "edit_split" } },
+                    ["<c-v>"] = { { "pick_editor", "edit_vsplit" } },
                     ["<c-c>"] = false,
                     ["d"] = false,
                     ["dd"] = false,
