@@ -11,6 +11,7 @@ if config.experimental.ui2 and compat.has("0.12") and #vim.api.nvim_list_uis() >
 end
 
 require("ceras.option")
+require("ceras.color")
 require("ceras.keymap")
 require("ceras.autocmd")
 require("ceras.diagnostic")

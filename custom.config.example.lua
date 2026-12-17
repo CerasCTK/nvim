@@ -6,6 +6,13 @@
 -- end
 
 return {
+    color = {
+        -- Colorscheme name available on the runtime path.
+        -- scheme = "celour",
+        -- background = "dark", -- dark or light
+        -- Celour variants: corona, ocean, iris, moss, camellia, polaris.
+        -- variant = "corona",
+    },
     workspace = {
         -- Supported modes: auto, git, file, manual.
         -- default_mode = "auto",
