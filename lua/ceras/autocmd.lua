@@ -252,6 +252,27 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
+-- Neovim 0.12+ ends native snippet sessions on return to Normal mode.
+if not compat.has("0.12") then
+    vim.api.nvim_create_autocmd("ModeChanged", {
+        group = vim.api.nvim_create_augroup("StopSnippetOnExit", { clear = true }),
+        pattern = { "i:n", "s:n" },
+        desc = "Stop the active snippet after leaving Insert or Select mode",
+        callback = function(args)
+            local snippet = package.loaded["vim.snippet"]
+            if not snippet or not snippet.active() then return end
+
+            -- Jumping between placeholders can briefly enter Normal mode.
+            vim.schedule(function()
+                if vim.api.nvim_get_current_buf() ~= args.buf then return end
+                if vim.fn.mode():match("^[isRS\19]") then return end
+
+                snippet.stop()
+            end)
+        end,
+    })
+end
+
 local yank_group = vim.api.nvim_create_augroup("RestoreYankCursor", { clear = true })
 
 vim.api.nvim_create_autocmd("ModeChanged", {
