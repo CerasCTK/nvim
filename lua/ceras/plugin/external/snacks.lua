@@ -231,6 +231,49 @@ local function rename_file(picker, item)
     end)
 end
 
+local function delete_file(picker, item)
+    if not item or item.dir then return end
+
+    local path = item.file
+
+    snacks.picker.util.confirm("Move to trash? " .. path, function()
+        if not can_change(picker, item) then return end
+
+        local stat = vim.uv.fs_lstat(path)
+        if not stat or stat.type ~= "file" then return end
+
+        -- Use the provider directly to avoid Snacks' permanent deletion fallback.
+        local actions = require("snacks.explorer.actions")
+        local cmd = snacks.explorer.config.trash and vim.iter(actions.get_trash_cmds(path)):find(function(args)
+            return vim.fn.executable(args[1]) == 1
+        end)
+
+        if not cmd then
+            return vim.notify("Trash unavailable. File kept.", vim.log.levels.WARN)
+        end
+
+        local buf = vim.fn.bufnr(path)
+        local function on_exit(result)
+            local _, _, code = vim.uv.fs_lstat(path)
+            if result.code ~= 0 or code ~= "ENOENT" then
+                local err = result.stderr or ""
+                return vim.notify(err ~= "" and err or "Failed to trash " .. path, vim.log.levels.ERROR)
+            end
+
+            if vim.api.nvim_buf_is_valid(buf) and not vim.bo[buf].modified
+                and path_key(vim.api.nvim_buf_get_name(buf)) == path_key(path)
+            then
+                snacks.bufdelete({ buf = buf })
+            end
+
+            if not picker.closed and not picker.opts.watch then picker:action("explorer_update") end
+        end
+
+        local ok, err = pcall(vim.system, cmd, { text = true }, vim.schedule_wrap(on_exit))
+        if not ok then vim.notify(tostring(err), vim.log.levels.ERROR) end
+    end)
+end
+
 local function toggle_explorer(index, step)
     if step then index = (index - 1 + step) % #sources + 1 end
 
@@ -325,10 +368,12 @@ local function toggle_explorer(index, step)
         end)
 
         opts.actions.rename_file = rename_file
+        opts.actions.delete_file = delete_file
 
         local keys = opts.win.list.keys
         keys["r"] = "rename_file"
         keys["m"] = "rename_file"
+        keys["d"] = "delete_file"
         keys["I"] = "toggle_git_ignored"
         keys["<a-i>"] = "toggle_git_ignored"
 
