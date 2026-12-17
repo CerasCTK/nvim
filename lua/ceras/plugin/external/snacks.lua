@@ -138,6 +138,32 @@ local pick_editor = function(picker, item)
     picker.main = win
 end
 
+local function copy_path(picker, item, relative)
+    if not item or item.name == "" or (item.buftype and item.buftype ~= "") then
+        return
+    end
+
+    local path = snacks.picker.util.path(item)
+    if not path then return end
+
+    if relative then
+        local cwd = vim.fn.getcwd(vim.fn.win_id2win(picker.main))
+        local root = vim.fs.normalize(cwd, { expand_env = false })
+        local prefix = vim.endswith(root, "/") and root or root .. "/"
+
+        if path == root then
+            path = "."
+        elseif vim.startswith(path, prefix) then
+            path = path:sub(#prefix + 1)
+        else
+            vim.notify("Outside the workspace. Use gY for the absolute path.", vim.log.levels.WARN, { title = "File explorer" })
+            return
+        end
+    end
+
+    vim.fn.setreg(vim.v.register, path, "c")
+end
+
 local function toggle_explorer(index, step)
     if step then index = (index - 1 + step) % #sources + 1 end
 
@@ -192,6 +218,8 @@ local function toggle_explorer(index, step)
         },
         actions = {
             pick_editor = pick_editor,
+            copy_absolute_path = function(p, item) copy_path(p, item, false) end,
+            copy_relative_path = function(p, item) copy_path(p, item, true) end,
             next_explorer_source = function() toggle_explorer(index, 1) end,
             prev_explorer_source = function() toggle_explorer(index, -1) end,
         },
@@ -199,6 +227,8 @@ local function toggle_explorer(index, step)
             list = {
                 wo = { winbar = winbar(index) },
                 keys = {
+                    ["gy"] = "copy_relative_path",
+                    ["gY"] = "copy_absolute_path",
                     ["P"] = "toggle_preview",
                     ["L"] = "focus_preview",
                     ["<s-cr>"] = { { "pick_editor", "confirm" } },
