@@ -56,8 +56,8 @@ local format_buffer = function(item, picker)
     end
 
     if item.duplicate then
-        local dir = vim.fn.fnamemodify(item.name, ":~:.:h")
-        local hint = item.name == "" and "#" .. item.buf or vim.fn.pathshorten(dir)
+        local hint = item.name == "" and "#" .. item.buf
+            or vim.fn.pathshorten(vim.fn.fnamemodify(item.name, ":~:.:h"))
 
         table.insert(row, { " " .. hint, "SnacksPickerDir" })
     end
@@ -65,7 +65,7 @@ local format_buffer = function(item, picker)
     return row
 end
 
-local function is_editor(win, buf)
+local is_editor = function(win, buf)
     return vim.bo[buf].buftype == "" and not vim.wo[win].winfixbuf
 end
 
@@ -82,7 +82,7 @@ local setup_explorer = function(picker)
         end)
     end
 
-    local function close_if_last(event)
+    local close_if_last = function(event)
         if picker.closed or not picker:on_current_tab() then return end
 
         local editor
@@ -117,7 +117,7 @@ local setup_explorer = function(picker)
     end
 
     picker.list.win:on({ "QuitPre", "WinClosed", "BufDelete" }, function(_, ev)
-        if vim.bo[ev.buf].buftype ~= "" then return end
+        if picker.closed or not picker:on_current_tab() or vim.bo[ev.buf].buftype ~= "" then return end
         if ev.event == "QuitPre" then return close_if_last(ev.event) end
 
         vim.defer_fn(function() close_if_last(ev.event) end, 0)
@@ -140,7 +140,16 @@ local pick_editor = function(picker, item)
     picker.main = win
 end
 
-local function copy_path(picker, item, relative)
+local normalize = function(path)
+    return vim.fs.normalize(path, { expand_env = false })
+end
+
+local path_key = function(path)
+    local key = normalize(path)
+    return platform.is_windows and key:lower() or key
+end
+
+local copy_path = function(picker, item, relative)
     if not item or item.name == "" or (item.buftype and item.buftype ~= "") then
         return
     end
@@ -149,13 +158,13 @@ local function copy_path(picker, item, relative)
     if not path then return end
 
     if relative then
-        local cwd = vim.fn.getcwd(vim.fn.win_id2win(picker.main))
-        local root = vim.fs.normalize(cwd, { expand_env = false })
+        local root = path_key(vim.fn.getcwd(picker.main))
+        local key = path_key(path)
         local prefix = vim.endswith(root, "/") and root or root .. "/"
 
-        if path == root then
+        if key == root then
             path = "."
-        elseif vim.startswith(path, prefix) then
+        elseif vim.startswith(key, prefix) then
             path = path:sub(#prefix + 1)
         else
             vim.notify("Outside the workspace. Use gY for the absolute path.", vim.log.levels.WARN, { title = "File explorer" })
@@ -166,16 +175,11 @@ local function copy_path(picker, item, relative)
     vim.fn.setreg(vim.v.register, path, "c")
 end
 
-local function path_key(path)
-    local key = vim.fs.normalize(path, { expand_env = false })
-    return platform.is_windows and key:lower() or key
-end
-
-local function can_change(picker, item, to)
+local can_change = function(picker, item, to)
     if picker.closed then return false end
 
     local from = path_key(item.file)
-    if from == path_key(picker:cwd()) or #picker:selected() > 0 then
+    if from == path_key(picker:cwd()) or #picker.list.selected > 0 then
         vim.notify("Choose a single item below the explorer root", vim.log.levels.WARN)
         return false
     end
@@ -199,7 +203,11 @@ local function can_change(picker, item, to)
     return true
 end
 
-local function rename_file(picker, item)
+local refresh_files = function(picker)
+    if not picker.closed and not picker.opts.watch then picker:action("explorer_update") end
+end
+
+local rename_file = function(picker, item)
     if not item then return end
 
     local from = item.file
@@ -210,7 +218,7 @@ local function rename_file(picker, item)
     }, function(value)
         if not value or vim.trim(value) == "" then return end
 
-        local to = vim.fs.normalize(vim.fs.dirname(from) .. "/" .. value, { expand_env = false })
+        local to = normalize(vim.fs.dirname(from) .. "/" .. value)
         if to == from or not can_change(picker, item, to) then return end
 
         local stat, err, code = vim.uv.fs_lstat(to)
@@ -228,13 +236,13 @@ local function rename_file(picker, item)
             from = from,
             to = to,
             on_rename = function(_, _, ok)
-                if ok and not picker.closed then picker:action("explorer_update") end
+                if ok then refresh_files(picker) end
             end,
         })
     end)
 end
 
-local function delete_file(picker, item)
+local delete_file = function(picker, item)
     if not item or item.dir then return end
 
     local path = item.file
@@ -256,7 +264,7 @@ local function delete_file(picker, item)
         end
 
         local buf = vim.fn.bufnr(path)
-        local function on_exit(result)
+        local on_exit = function(result)
             local _, _, code = vim.uv.fs_lstat(path)
             if result.code ~= 0 or code ~= "ENOENT" then
                 local err = result.stderr or ""
@@ -269,7 +277,7 @@ local function delete_file(picker, item)
                 snacks.bufdelete({ buf = buf })
             end
 
-            if not picker.closed and not picker.opts.watch then picker:action("explorer_update") end
+            refresh_files(picker)
         end
 
         local ok, err = pcall(vim.system, cmd, { text = true }, vim.schedule_wrap(on_exit))
@@ -277,20 +285,47 @@ local function delete_file(picker, item)
     end)
 end
 
-local function copy_files(picker, item, files)
-    if not item or #files == 0 then return end
-    local dir = item.dir and item.file or vim.fs.dirname(item.file)
+-- The built-in directory helper expands environment variables in literal names.
+local target_dir = function(item)
+    return item.dir and item.file or vim.fs.dirname(item.file)
+end
 
+local add_entry = function(picker, item)
+    if not item then return end
+
+    vim.ui.input({ prompt = "New file or directory (/): " }, function(value)
+        if not value or vim.trim(value) == "" then return end
+        local path = normalize(target_dir(item) .. "/" .. value)
+        if not can_change(picker, { file = path }) then return end
+
+        local is_dir = vim.endswith(value, "/")
+        local ok, err = pcall(vim.fn.mkdir, is_dir and path or vim.fs.dirname(path), "p")
+        if not ok then return vim.notify(err, vim.log.levels.ERROR) end
+
+        if not is_dir then
+            -- Create exclusively to avoid truncating an existing file.
+            local fd, message = vim.uv.fs_open(path, "wx", 420)
+            if not fd then return vim.notify(message, vim.log.levels.ERROR) end
+            vim.uv.fs_close(fd)
+        end
+
+        refresh_files(picker)
+    end)
+end
+
+local copy_files = function(picker, files, dir, name)
+    if picker.closed or #files == 0 then return end
+
+    -- Collect modified paths once, even for a large selection.
     local modified = {}
     for _, buf in ipairs(vim.fn.getbufinfo({ bufmodified = 1 })) do
         modified[path_key(buf.name)] = true
     end
 
     local skipped = 0
-    for _, file in ipairs(files) do
-        local from = vim.fn.fnamemodify(file, ":p")
+    for _, from in ipairs(files) do
         local stat = vim.uv.fs_lstat(from)
-        local to = vim.fs.joinpath(dir, vim.fs.basename(from))
+        local to = normalize(dir .. "/" .. (name or vim.fs.basename(from)))
         if stat and stat.type == "file" and not modified[path_key(from)] and not modified[path_key(to)] then
             snacks.picker.util.copy_file(from, to)
         else
@@ -302,59 +337,104 @@ local function copy_files(picker, item, files)
         vim.notify("Skipped " .. skipped .. " non-files or paths with unsaved changes", vim.log.levels.WARN)
     end
 
-    if not picker.opts.watch then picker:action("explorer_update") end
+    refresh_files(picker)
 end
 
-local function create_entry(picker, item, copy)
+local copy_entry = function(picker, item)
     if not item then return end
+    local dir = target_dir(item)
+    local selected = picker.list.selected
 
-    local selected = copy and picker:selected()
-    if selected and #selected > 0 then
-        copy_files(picker, item, vim.tbl_map(snacks.picker.util.path, selected))
-        return picker.list:set_selected()
+    if #selected > 0 then
+        copy_files(picker, vim.tbl_map(snacks.picker.util.path, selected), dir)
+        picker.list:set_selected()
+    elseif item.dir then
+        vim.notify("Select regular files to copy", vim.log.levels.INFO)
+    else
+        vim.ui.input({ prompt = "Copy to: " }, function(value)
+            if value and vim.trim(value) ~= "" then copy_files(picker, { item.file }, dir, value) end
+        end)
     end
-
-    if copy and item.dir then
-        return vim.notify("Select regular files to copy", vim.log.levels.INFO)
-    end
-
-    local dir = item.dir and item.file or vim.fs.dirname(item.file)
-    local prompt = copy and "Copy to: " or "New file or directory (/): "
-    vim.ui.input({ prompt = prompt }, function(value)
-        if picker.closed or not value or vim.trim(value) == "" then return end
-        local path = vim.fs.normalize(dir .. "/" .. value, { expand_env = false })
-
-        if copy then
-            local stat = vim.uv.fs_lstat(item.file)
-            if not stat or stat.type ~= "file" then return vim.notify("Expected a regular file", vim.log.levels.WARN) end
-            if not can_change(picker, item, path) then return end
-            snacks.picker.util.copy_file(item.file, path)
-        else
-            if not can_change(picker, { file = path }) then return end
-            local is_dir = vim.endswith(value, "/")
-            local ok, err = pcall(vim.fn.mkdir, is_dir and path or vim.fs.dirname(path), "p")
-            if not ok then return vim.notify(err, vim.log.levels.ERROR) end
-
-            if not is_dir then
-                -- Exclusive creation prevents truncating an existing file.
-                local fd, message = vim.uv.fs_open(path, "wx", 420)
-                if not fd then return vim.notify(message, vim.log.levels.ERROR) end
-                vim.uv.fs_close(fd)
-            end
-        end
-
-        if not picker.opts.watch then picker:action("explorer_update") end
-    end)
 end
 
-local function toggle_explorer(index, step)
+local paste_files = function(picker, item)
+    if not item then return end
+    local files = vim.fn.getreg(vim.v.register, 1, true)
+    for i, file in ipairs(files) do
+        files[i] = vim.fn.fnamemodify(file, ":p")
+    end
+    copy_files(picker, files, target_dir(item))
+end
+
+local toggle_git_ignored = vim.schedule_wrap(function(picker)
+    if picker.closed then return end
+
+    -- Only request Git status when hiding ignored files.
+    picker.opts.git_status = picker.opts.ignored
+    picker:action("toggle_ignored")
+end)
+
+local configure_source = function(opts, source)
+    if source == "explorer" then
+        opts.ignored = true
+        opts.include = { "**/.env*" }
+        opts.exclude = { "**/node_modules" }
+
+        opts.actions.toggle_git_ignored = toggle_git_ignored
+        opts.actions.add_entry = add_entry
+        opts.actions.copy_entry = copy_entry
+        opts.actions.paste_files = paste_files
+        opts.actions.rename_file = rename_file
+        opts.actions.delete_file = delete_file
+
+        local keys = opts.win.list.keys
+        keys["x"] = "select_and_next"
+        keys["a"] = "add_entry"
+        keys["c"] = "copy_entry"
+        keys["p"] = "paste_files"
+        keys["r"] = "rename_file"
+        keys["m"] = "rename_file"
+        keys["d"] = "delete_file"
+        keys["I"] = "toggle_git_ignored"
+        keys["<a-i>"] = "toggle_git_ignored"
+
+        opts.win.input = {
+            keys = {
+                ["<a-i>"] = { "toggle_git_ignored", mode = { "i", "n" } },
+            },
+        }
+
+        opts.icons = {
+            files = {
+                dir = "▸ 󰉋 ",
+                dir_open = "▾ 󰝰 ",
+            },
+            diagnostics = {
+                Error = "   ",
+                Warn = "   ",
+                Hint = "   ",
+                Info = "   ",
+            },
+        }
+    elseif source == "buffers" then
+        opts.transform = mark_duplicate
+        opts.format = format_buffer
+        opts.formatters = { file = { filename_only = true } }
+    elseif source == "git_status" then
+        opts.formatters = { file = { filename_first = true, min_width = 15 } }
+    end
+end
+
+local toggle_explorer
+toggle_explorer = function(index, step)
     if step then index = (index - 1 + step) % #sources + 1 end
 
     local source = sources[index].name
     local picker = get_explorer()
+    local focused = picker and picker:is_focused()
 
     if picker and picker.opts.source == source then
-        if picker:is_focused() then
+        if focused then
             picker:close()
         else
             picker:focus()
@@ -363,11 +443,7 @@ local function toggle_explorer(index, step)
         return
     end
 
-    local cwd = vim.fn.getcwd()
-
-    if picker and picker:is_focused() then
-        cwd = vim.fn.getcwd(vim.fn.win_id2win(picker.main))
-    end
+    local cwd = focused and vim.fn.getcwd(picker.main) or vim.fn.getcwd()
 
     if source == "git_status" and (vim.fn.executable("git") == 0 or not snacks.git.get_root(cwd)) then
         if step then return toggle_explorer(index, step) end
@@ -378,7 +454,7 @@ local function toggle_explorer(index, step)
 
     if picker then
         -- Avoid triggering editor focus events while switching sources.
-        if picker:is_focused() then
+        if focused then
             vim.cmd("noautocmd call win_gotoid(" .. picker.main .. ")")
         end
 
@@ -427,66 +503,7 @@ local function toggle_explorer(index, step)
         },
     }
 
-    if source == "explorer" then
-        opts.ignored = true
-        opts.include = { "**/.env*" }
-        opts.exclude = { "**/node_modules" }
-
-        opts.actions.toggle_git_ignored = vim.schedule_wrap(function(current_picker)
-            if current_picker.closed then return end
-
-            -- Only request Git status when hiding ignored files.
-            current_picker.opts.git_status = current_picker.opts.ignored
-            current_picker:action("toggle_ignored")
-        end)
-
-        opts.actions.add_entry = function(p, item) create_entry(p, item, false) end
-        opts.actions.copy_entry = function(p, item) create_entry(p, item, true) end
-        opts.actions.paste_files = function(p, item) copy_files(p, item, vim.fn.getreg(vim.v.register, 1, true)) end
-        opts.actions.rename_file = rename_file
-        opts.actions.delete_file = delete_file
-
-        local keys = opts.win.list.keys
-        keys["x"] = "select_and_next"
-        keys["a"] = "add_entry"
-        keys["c"] = "copy_entry"
-        keys["p"] = "paste_files"
-        keys["r"] = "rename_file"
-        keys["m"] = "rename_file"
-        keys["d"] = "delete_file"
-        keys["I"] = "toggle_git_ignored"
-        keys["<a-i>"] = "toggle_git_ignored"
-
-        opts.win.input = {
-            keys = {
-                ["<a-i>"] = { "toggle_git_ignored", mode = { "i", "n" } },
-            },
-        }
-
-        opts.icons = {
-            files = {
-                dir = "▸ 󰉋 ",
-                dir_open = "▾ 󰝰 ",
-            },
-            diagnostics = {
-                Error = "   ",
-                Warn = "   ",
-                Hint = "   ",
-                Info = "   ",
-            },
-        }
-    elseif source == "buffers" then
-        opts.transform = mark_duplicate
-        opts.format = format_buffer
-        opts.formatters = { file = { filename_only = true } }
-    elseif source == "git_status" then
-        opts.formatters = {
-            file = {
-                filename_first = true,
-                min_width = 15,
-            },
-        }
-    end
+    configure_source(opts, source)
 
     -- Let Snacks dispose of the previous layout before opening another source.
     vim.schedule(function()
