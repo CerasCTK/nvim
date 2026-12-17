@@ -10,6 +10,11 @@
       "src": "https://github.com/rafamadriz/friendly-snippets",
       "version": "'main'"
     },
+    "nvim-autopairs": {
+      "rev": "3172f40c16563db871a58f20d205c710ad782311",
+      "src": "https://github.com/windwp/nvim-autopairs",
+      "version": "'master'"
+    },
     "nvim-treesitter": {
       "rev": "d3b72927d068ca6d30a7e2abf2eea660a14414a9",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
