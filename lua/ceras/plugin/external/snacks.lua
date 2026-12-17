@@ -154,8 +154,8 @@ local function toggle_explorer(index, step)
         jump = { close = true },
         layout = {
             preset = "sidebar",
-            hidden = { "input" },
-            preview = false,
+            hidden = { "input", "preview" },
+            preview = "main",
             layout = { width = 35, min_width = 35 },
         },
         actions = {
@@ -167,6 +167,8 @@ local function toggle_explorer(index, step)
                 wo = { winbar = winbar(index) },
                 keys = {
                     ["i"] = "confirm",
+                    ["P"] = "toggle_preview",
+                    ["L"] = "focus_preview",
                     ["<c-c>"] = false,
                     ["d"] = false,
                     ["dd"] = false,
