@@ -10,6 +10,29 @@ autopairs.setup({
     break_undo = false,
 })
 
+local skip_escaped_quote = function(opts)
+    local pos = opts.col - 1
+    local escaped = false
+
+    while opts.line:sub(pos, pos) == "\\" do
+        escaped = not escaped
+        pos = pos - 1
+    end
+
+    if escaped then
+        return false
+    end
+end
+
+for _, quote in ipairs({ '"', "'", "`" }) do
+    for _, rule in ipairs(autopairs.get_rules(quote)) do
+        rule:with_pair(skip_escaped_quote, 1)
+            :with_move(skip_escaped_quote)
+            :with_del(skip_escaped_quote)
+            :with_cr(skip_escaped_quote)
+    end
+end
+
 if vim.fn.maparg("<space>", "i") ~= "" then
     return
 end
