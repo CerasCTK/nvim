@@ -277,6 +277,76 @@ local function delete_file(picker, item)
     end)
 end
 
+local function copy_files(picker, item, files)
+    if not item or #files == 0 then return end
+    local dir = item.dir and item.file or vim.fs.dirname(item.file)
+
+    local modified = {}
+    for _, buf in ipairs(vim.fn.getbufinfo({ bufmodified = 1 })) do
+        modified[path_key(buf.name)] = true
+    end
+
+    local skipped = 0
+    for _, file in ipairs(files) do
+        local from = vim.fn.fnamemodify(file, ":p")
+        local stat = vim.uv.fs_lstat(from)
+        local to = vim.fs.joinpath(dir, vim.fs.basename(from))
+        if stat and stat.type == "file" and not modified[path_key(from)] and not modified[path_key(to)] then
+            snacks.picker.util.copy_file(from, to)
+        else
+            skipped = skipped + 1
+        end
+    end
+
+    if skipped > 0 then
+        vim.notify("Skipped " .. skipped .. " non-files or paths with unsaved changes", vim.log.levels.WARN)
+    end
+
+    if not picker.opts.watch then picker:action("explorer_update") end
+end
+
+local function create_entry(picker, item, copy)
+    if not item then return end
+
+    local selected = copy and picker:selected()
+    if selected and #selected > 0 then
+        copy_files(picker, item, vim.tbl_map(snacks.picker.util.path, selected))
+        return picker.list:set_selected()
+    end
+
+    if copy and item.dir then
+        return vim.notify("Select regular files to copy", vim.log.levels.INFO)
+    end
+
+    local dir = item.dir and item.file or vim.fs.dirname(item.file)
+    local prompt = copy and "Copy to: " or "New file or directory (/): "
+    vim.ui.input({ prompt = prompt }, function(value)
+        if picker.closed or not value or vim.trim(value) == "" then return end
+        local path = vim.fs.normalize(dir .. "/" .. value, { expand_env = false })
+
+        if copy then
+            local stat = vim.uv.fs_lstat(item.file)
+            if not stat or stat.type ~= "file" then return vim.notify("Expected a regular file", vim.log.levels.WARN) end
+            if not can_change(picker, item, path) then return end
+            snacks.picker.util.copy_file(item.file, path)
+        else
+            if not can_change(picker, { file = path }) then return end
+            local is_dir = vim.endswith(value, "/")
+            local ok, err = pcall(vim.fn.mkdir, is_dir and path or vim.fs.dirname(path), "p")
+            if not ok then return vim.notify(err, vim.log.levels.ERROR) end
+
+            if not is_dir then
+                -- Exclusive creation prevents truncating an existing file.
+                local fd, message = vim.uv.fs_open(path, "wx", 420)
+                if not fd then return vim.notify(message, vim.log.levels.ERROR) end
+                vim.uv.fs_close(fd)
+            end
+        end
+
+        if not picker.opts.watch then picker:action("explorer_update") end
+    end)
+end
+
 local function toggle_explorer(index, step)
     if step then index = (index - 1 + step) % #sources + 1 end
 
@@ -370,10 +440,17 @@ local function toggle_explorer(index, step)
             current_picker:action("toggle_ignored")
         end)
 
+        opts.actions.add_entry = function(p, item) create_entry(p, item, false) end
+        opts.actions.copy_entry = function(p, item) create_entry(p, item, true) end
+        opts.actions.paste_files = function(p, item) copy_files(p, item, vim.fn.getreg(vim.v.register, 1, true)) end
         opts.actions.rename_file = rename_file
         opts.actions.delete_file = delete_file
 
         local keys = opts.win.list.keys
+        keys["x"] = "select_and_next"
+        keys["a"] = "add_entry"
+        keys["c"] = "copy_entry"
+        keys["p"] = "paste_files"
         keys["r"] = "rename_file"
         keys["m"] = "rename_file"
         keys["d"] = "delete_file"
