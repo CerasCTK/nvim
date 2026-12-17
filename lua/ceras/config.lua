@@ -66,6 +66,11 @@ local config = {
                 version = "v1",
                 config = "blink",
             },
+            {
+                src = "https://github.com/windwp/nvim-autopairs",
+                version = "master",
+                config = "autopairs",
+            },
         },
     },
     experimental = {
