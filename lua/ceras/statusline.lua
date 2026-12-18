@@ -129,11 +129,7 @@ local git = function(width)
 end
 
 -- File
-local icons = {
-    lua = "󰢱", vim = "", python = "", c = "", cpp = "",
-    javascript = "", typescript = "", json = "", markdown = "",
-    html = "", css = "", sh = "", ps1 = "󰨊",
-}
+local file_icon = require("ceras.core.icons").file
 
 local update_path = function()
     if vim.bo.buftype ~= "" or vim.api.nvim_buf_get_name(0) == "" then
@@ -161,7 +157,7 @@ local file = function(width)
     local result = "  "
 
     if width >= 45 and vim.bo.buftype == "" then
-        result = result .. "%#StatusInfo#" .. (icons[vim.bo.filetype] or "") .. " "
+        result = result .. "%#StatusInfo#" .. file_icon(vim.bo.filetype) .. " "
     end
 
     result = result .. "%<"
