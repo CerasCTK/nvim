@@ -567,6 +567,26 @@ function M.load()
   paint("SpecialKey", "muted")
   paint("Folded StatusLineNC TabLine WinBarNC", "muted", "panel")
   paint("StatusLine WinBar", "fg", "status")
+
+  -- Statusline
+  paint("StatusModeNormal", "bg", "accent", "bold")
+  paint("StatusModeInsert", "bg", "hint", "bold")
+  paint("StatusModeVisual", "bg", "keyword", "bold")
+  paint("StatusModeReplace", "bg", "error", "bold")
+  paint("StatusModeCommand", "bg", "info", "bold")
+  paint("StatusModeTerminal", "bg", "special", "bold")
+
+  paint("StatusFile", "bright", "status", "bold")
+  paint("StatusPath", "muted", "status")
+  paint("StatusModified", "accent", "status", "bold")
+  paint("StatusInfo", "soft", "status")
+  paint("StatusPosition", "bright", "raised", "bold")
+
+  paint("StatusDiagnosticError", "error", "status")
+  paint("StatusDiagnosticWarn", "warn", "status")
+  paint("StatusDiagnosticInfo", "info", "status")
+  paint("StatusDiagnosticHint", "hint", "status")
+
   paint("TabLineFill MsgSeparator", "soft", "panel")
   paint("TabLineSel", "bright", "bg", "bold")
   paint("Visual VisualNOS QuickFixLine", "bright", "select")
