@@ -182,7 +182,7 @@ local file = function(width)
     return result .. "%*"
 end
 
-local default_format = vim.o.fileformats:match("^[^,]+") or "unix"
+local line_endings = { unix = "LF", dos = "CRLF", mac = "CR" }
 
 M.render = function()
     local width = vim.o.columns
@@ -214,9 +214,8 @@ M.render = function()
         result[#result + 1] = "%#StatusInfo#" .. bo.fileencoding .. "%*  "
     end
 
-    if width >= 100 and bo.buftype == "" and bo.fileformat ~= default_format then
-        local format = bo.fileformat == "dos" and "CRLF" or bo.fileformat == "unix" and "LF" or "CR"
-        result[#result + 1] = "%#StatusInfo#" .. format .. "%*  "
+    if width >= 100 and bo.buftype == "" then
+        result[#result + 1] = "%#StatusInfo#" .. line_endings[bo.fileformat] .. "%*  "
     end
 
     if width >= 85 and bo.filetype ~= "" then
