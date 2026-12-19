@@ -104,6 +104,19 @@ end
 local parts, ranges, hovered, cached, mouse_col
 local callback = "@v:lua.require'ceras.tabline'."
 
+-- Keep the active tab in view and reserve only the visible button widths.
+local page_count, page_slots, current_page
+local function page_buttons(current)
+    local first = math.max(1, math.min(current - math.floor(page_slots / 2), page_count - page_slots + 1))
+    local buttons = {}
+    for index = first, first + page_slots - 1 do
+        local hl = index == current and "%#TabLineAccent#" or "%#TabLine#"
+        buttons[#buttons + 1] = hl .. "%" .. index .. "T " .. index .. " %T"
+    end
+    current_page = current
+    return table.concat(buttons)
+end
+
 local function set_hover(col)
     mouse_col = col
     local target
@@ -138,14 +151,12 @@ local function layout()
     end
     local col = vim.fn.strdisplaywidth(project)
     parts[1] = "%#TabLineFill#" .. literal(project)
-    local pages = ""
-    local count = vim.fn.tabpagenr("$")
-    if count > 1 then
-        pages = (" %d/%d "):format(vim.fn.tabpagenr(), count)
-    end
+    page_count = vim.fn.tabpagenr("$")
+    local button_width = #tostring(page_count) + 2
+    page_slots = page_count == 1 and 0 or math.min(page_count, math.max(1, math.floor(width / 3 / button_width)))
 
     -- Reserve room for overflow markers and grow outwards from the active file.
-    local room = width - col - #pages - 5
+    local room = width - col - page_slots * button_width - 5
     local function measure(i)
         local item = items[i]
         if item.width then return item.width end
@@ -199,11 +210,20 @@ local function layout()
     if last < #items then
         parts[#parts + 1] = "%" .. items[last + 1].buf .. callback .. "select@%#TabLine# ›%T"
     end
-    parts[#parts + 1] = "%#TabLineFill#%=" .. pages
+    parts[#parts + 1] = "%#TabLineFill#%="
+    parts[#parts + 1] = page_buttons(vim.fn.tabpagenr())
     set_hover(mouse_col)
 end
 
 function M.render()
+    -- :tabmove can change the current number without firing TabEnter.
+    if page_slots > 0 then
+        local current = vim.fn.tabpagenr()
+        if current ~= current_page then
+            parts[#parts] = page_buttons(current)
+            cached = nil
+        end
+    end
     cached = cached or table.concat(parts)
     return cached
 end
