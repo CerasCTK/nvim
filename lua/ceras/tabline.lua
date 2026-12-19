@@ -101,6 +101,22 @@ local function set_hover(col)
     return true
 end
 
+local function sidebar_width()
+    local picker = package.loaded["snacks.picker"]
+    if not picker then return end
+
+    for _, p in ipairs(picker.get()) do
+        if p.opts.source == "explorer" or (p.opts.actions and p.opts.actions.next_explorer_source) then
+            local win = p.layout and p.layout.root and p.layout.root.win
+            if win and api.nvim_win_is_valid(win) and api.nvim_win_get_config(win).relative == ""
+                and api.nvim_win_get_position(win)[2] == 0
+            then
+                return api.nvim_win_get_width(win)
+            end
+        end
+    end
+end
+
 local function layout()
     parts, ranges, hovered, cached = {}, {}, nil, nil
     local width = vim.o.columns
@@ -111,12 +127,20 @@ local function layout()
         visible[api.nvim_win_get_buf(win)] = true
     end
 
-    local project = ""
-    if width >= 55 then
-        project = "  󰉋 " .. fit(vim.fn.fnamemodify(vim.fn.getcwd(), ":t"), 16) .. "  "
+    local col = 0
+    local sidebar = sidebar_width()
+    local title = "Explorer"
+    if sidebar and sidebar >= #title and width - sidebar >= 16 then
+        local padding = sidebar - #title
+        local left = math.floor(padding / 2)
+        parts[1] = "%#TabLineAccent#" .. string.rep(" ", left) .. title
+            .. string.rep(" ", padding - left) .. "%#TabLineSeparator#│"
+        col = sidebar + 1
+    elseif width >= 55 then
+        local project = "  󰉋 " .. fit(vim.fn.fnamemodify(vim.fn.getcwd(), ":t"), 16) .. "  "
+        col = vim.fn.strdisplaywidth(project)
+        parts[1] = "%#TabLineFill#" .. literal(project)
     end
-    local col = vim.fn.strdisplaywidth(project)
-    parts[1] = "%#TabLineFill#" .. literal(project)
     page_count = vim.fn.tabpagenr("$")
     local button_width = #tostring(page_count) + 2
     page_slots = page_count == 1 and 0 or math.min(page_count, math.max(1, math.floor(width / 3 / button_width)))
@@ -215,7 +239,7 @@ end
 
 api.nvim_create_autocmd({
     "BufAdd", "BufDelete", "BufEnter", "BufFilePost", "BufModifiedSet", "FileType",
-    "WinEnter", "WinClosed", "TabEnter", "TabNewEntered", "TabClosed", "DirChanged", "VimResized", "VimEnter",
+    "WinEnter", "WinClosed", "WinResized", "TabEnter", "TabNewEntered", "TabClosed", "DirChanged", "VimResized", "VimEnter",
 }, {
     group = group,
     callback = invalidate,
