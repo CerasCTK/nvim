@@ -3,62 +3,24 @@ local api = vim.api
 local file_icon = require("ceras.core.icons").file
 local group = api.nvim_create_augroup("CerasTabline", { clear = true })
 
-local function close(buf)
-    local wins = vim.fn.win_findbuf(buf)
-    for _, win in ipairs(wins) do
-        if vim.wo[win].winfixbuf then return end
-    end
-
-    if package.loaded.snacks then
-        return require("snacks").bufdelete({ buf = buf })
-    end
-
-    -- Keep splits intact even when running without plugins.
-    local discard = false
-    if vim.bo[buf].modified then
-        local name = vim.fn.fnamemodify(api.nvim_buf_get_name(buf), ":t")
-        local choice = vim.fn.confirm("Save changes to " .. name .. "?", "&Save\n&Discard\n&Cancel", 3)
-        if choice == 1 then
-            api.nvim_buf_call(buf, vim.cmd.write)
-        elseif choice == 2 then
-            discard = true
-        else
-            return
-        end
-    end
-
-    if #wins > 0 then
-        local replacement
-        for _, other in ipairs(api.nvim_list_bufs()) do
-            if other ~= buf and vim.bo[other].buflisted and vim.bo[other].buftype == "" then
-                replacement = other
-                break
-            end
-        end
-        replacement = replacement or api.nvim_create_buf(true, false)
-        for _, win in ipairs(wins) do
-            api.nvim_win_set_buf(win, replacement)
-        end
-    end
-    if api.nvim_buf_is_valid(buf) then api.nvim_buf_delete(buf, { force = discard }) end
-end
+local tab_buffers = require("ceras.core.tab_buffers")
 
 function M.select(buf, _, button)
-    if button == "l" and api.nvim_buf_is_valid(buf) and not vim.wo.winfixbuf then
+    if button == "l" and tab_buffers.contains(buf) and not vim.wo.winfixbuf then
         api.nvim_set_current_buf(buf)
     end
 end
 
 function M.click(buf, clicks, button)
-    if button == "m" and api.nvim_buf_is_valid(buf) then
-        close(buf)
+    if button == "m" then
+        tab_buffers.close(buf)
     else
         M.select(buf, clicks, button)
     end
 end
 
 function M.close(buf, _, button)
-    if (button == "l" or button == "m") and api.nvim_buf_is_valid(buf) then close(buf) end
+    if button == "l" or button == "m" then tab_buffers.close(buf) end
 end
 
 local function literal(text)
@@ -78,15 +40,12 @@ local function buffers()
     local items, names = {}, {}
     local active = 1
     local current = api.nvim_get_current_buf()
-    for _, buf in ipairs(api.nvim_list_bufs()) do
-        local bo = vim.bo[buf]
-        if bo.buflisted and bo.buftype == "" then
-            local path = api.nvim_buf_get_name(buf)
-            local name = path == "" and "[No Name]" or vim.fn.fnamemodify(path, ":t")
-            names[name] = (names[name] or 0) + 1
-            items[#items + 1] = { buf = buf, path = path, name = name }
-            if buf == current then active = #items end
-        end
+    for _, buf in ipairs(tab_buffers.list()) do
+        local path = api.nvim_buf_get_name(buf)
+        local name = path == "" and "[No Name]" or vim.fn.fnamemodify(path, ":t")
+        names[name] = (names[name] or 0) + 1
+        items[#items + 1] = { buf = buf, path = path, name = name }
+        if buf == current then active = #items end
     end
     -- Only ambiguous names need a directory prefix.
     local seen = {}
@@ -249,9 +208,15 @@ end
 
 api.nvim_create_autocmd({
     "BufAdd", "BufDelete", "BufEnter", "BufFilePost", "BufModifiedSet", "FileType",
-    "WinEnter", "WinClosed", "TabEnter", "TabClosed", "DirChanged", "VimResized",
+    "WinEnter", "WinClosed", "TabEnter", "TabNewEntered", "TabClosed", "DirChanged", "VimResized", "VimEnter",
 }, {
     group = group,
+    callback = invalidate,
+})
+
+api.nvim_create_autocmd("User", {
+    group = group,
+    pattern = "CerasTabBuffersChanged",
     callback = invalidate,
 })
 

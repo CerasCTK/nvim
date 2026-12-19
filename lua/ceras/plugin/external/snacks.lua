@@ -431,6 +431,16 @@ local configure_source = function(opts, source)
             },
         }
     elseif source == "buffers" then
+        local buffers = require("ceras.core.tab_buffers")
+        local tab = vim.api.nvim_get_current_tabpage()
+        opts.filter = { filter = function(item) return buffers.contains(item.buf, tab) end }
+        opts.actions.bufdelete = function(picker)
+            picker.preview:reset()
+            for _, item in ipairs(picker:selected({ fallback = true })) do
+                buffers.close(item.buf)
+            end
+            picker:refresh()
+        end
         opts.transform = mark_duplicate
         opts.format = format_buffer
         opts.formatters = { file = { filename_only = true } }
