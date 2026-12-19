@@ -63,6 +63,13 @@ end
 local parts, ranges, hovered, cached, mouse_col
 local callback = "@v:lua.require'ceras.tabline'."
 
+-- Native %NT labels open a new tab on double-click.
+function M.select_page(index, _, button)
+    if button ~= "l" or index == vim.fn.tabpagenr() then return end
+    local tab = api.nvim_list_tabpages()[index]
+    if tab then api.nvim_set_current_tabpage(tab) end
+end
+
 -- Keep the active tab in view and reserve only the visible button widths.
 local page_count, page_slots, current_page
 local function page_buttons(current)
@@ -70,7 +77,7 @@ local function page_buttons(current)
     local buttons = {}
     for index = first, first + page_slots - 1 do
         local hl = index == current and "%#TabLineAccent#" or "%#TabLine#"
-        buttons[#buttons + 1] = hl .. "%" .. index .. "T " .. index .. " %T"
+        buttons[#buttons + 1] = hl .. "%" .. index .. callback .. "select_page@ " .. index .. " %T"
     end
     current_page = current
     return table.concat(buttons)
