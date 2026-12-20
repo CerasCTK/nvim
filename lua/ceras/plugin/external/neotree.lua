@@ -38,6 +38,19 @@ require("neo-tree").setup({
             [">"] = "none",
         },
     },
+
+    filesystem = {
+        filtered_items = {
+            hide_gitignored = false,
+            hide_by_name = { "node_modules" },
+            always_show_by_pattern = { ".env*" },
+        },
+        use_libuv_file_watcher = true,
+        follow_current_file = {
+            enabled = true,
+            leave_dirs_open = true,
+        },
+    }
 })
 
 local sources = {
