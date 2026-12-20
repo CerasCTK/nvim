@@ -89,6 +89,11 @@ local config = {
                 version = "master",
             },
             {
+                src = "https://github.com/s1n7ax/nvim-window-picker",
+                version = "main",
+                config = "window-picker",
+            },
+            {
                 src = "https://github.com/nvim-neo-tree/neo-tree.nvim",
                 version = "v3.x",
                 config = "neotree",

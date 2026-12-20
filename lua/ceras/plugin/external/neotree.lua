@@ -17,10 +17,39 @@ local open_tree = function(source)
     })
 end
 
+local copy_path = function(state)
+    local node = state.tree:get_node()
+    if not node or not node.path or node.path == "[No Name]" then return end
+
+    if vim.fn.setreg("+", node.path, "c") == 0 then
+        vim.notify("Copied path to clipboard", vim.log.levels.INFO, { title = "Neo-tree" })
+    end
+end
+
+local open_with_system = function(state)
+    local node = state.tree:get_node()
+    if not node or not node.path or not vim.uv.fs_stat(node.path) then return end
+
+    local _, err = vim.ui.open(node.path)
+
+    if err then
+        vim.notify(err, vim.log.levels.WARN, { title = "Neo-tree" })
+    end
+end
+
 require("neo-tree").setup({
     auto_clean_after_session_restore = true,
     close_if_last_window = true,
     popup_border_style = "rounded",
+
+    clipboard = {
+        sync = "universal",
+    },
+
+    commands = {
+        copy_path_to_clipboard = copy_path,
+        open_with_system_application = open_with_system,
+    },
 
     source_selector = {
         winbar = true,
@@ -35,6 +64,9 @@ require("neo-tree").setup({
             ["i"] = "open",
             ["I"] = "show_file_details",
             ["Z"] = "expand_all_nodes",
+            ["<c-s>"] = "split_with_window_picker",
+            ["Y"] = "copy_path_to_clipboard",
+            ["O"] = "open_with_system_application",
             ["<tab>"] = "next_source",
             ["<s-tab>"] = "prev_source",
             ["<"] = "none",
