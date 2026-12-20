@@ -1,4 +1,18 @@
 local autopairs = require("nvim-autopairs")
+local utils = require("nvim-autopairs.utils")
+
+local is_in_quotes = utils.is_in_quotes
+
+-- Mask escaped backslashes and quotes without changing byte offsets.
+utils.is_in_quotes = function(line, pos, quote_type)
+    local first = line:find("\\", 1, true)
+
+    if first and first < pos then
+        line = line:sub(1, pos):gsub("\\[\\'\"`]", "  ")
+    end
+
+    return is_in_quotes(line, pos, quote_type)
+end
 
 autopairs.setup({
     enabled = function(bufnr)
