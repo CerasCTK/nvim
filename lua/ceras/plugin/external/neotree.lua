@@ -42,6 +42,15 @@ require("neo-tree").setup({
     close_if_last_window = true,
     popup_border_style = "rounded",
 
+    open_files_do_not_replace_types = {
+        "help",
+        "checkhealth",
+        "man",
+        "terminal",
+        "startuptime",
+        "qf",
+    },
+
     clipboard = {
         sync = "universal",
     },
@@ -49,6 +58,24 @@ require("neo-tree").setup({
     commands = {
         copy_path_to_clipboard = copy_path,
         open_with_system_application = open_with_system,
+    },
+
+    event_handlers = {
+        {
+            event = "file_opened",
+            handler = function()
+                command.execute({ action = "close" })
+            end
+        },
+        {
+            event = "neo_tree_popup_input_ready",
+            handler = function(args)
+                local opts = { buffer = args.bufnr }
+
+                vim.keymap.set("i", "<esc>", vim.cmd.stopinsert, opts)
+                vim.keymap.set("i", "jk", vim.cmd.stopinsert, opts)
+            end,
+        }
     },
 
     source_selector = {
@@ -64,7 +91,7 @@ require("neo-tree").setup({
             ["i"] = "open",
             ["I"] = "show_file_details",
             ["Z"] = "expand_all_nodes",
-            ["<c-s>"] = "split_with_window_picker",
+            ["<C-s>"] = "split_with_window_picker",
             ["Y"] = "copy_path_to_clipboard",
             ["O"] = "open_with_system_application",
             ["<tab>"] = "next_source",
