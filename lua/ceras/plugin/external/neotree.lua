@@ -1,0 +1,160 @@
+local command = require("neo-tree.command")
+local windows = require("neo-tree.ui.windows")
+local rename = require("ceras.lsp.rename")
+
+local open_tree = function(source)
+    local tree = windows.get_location("left")
+    local focused = tree.winid == vim.api.nvim_get_current_win()
+
+    if tree.winid ~= 0 and not focused then
+        vim.api.nvim_set_current_win(tree.winid)
+
+        if tree.source == source then return end
+    end
+
+    command.execute({
+        action = (focused and tree.source == source) and "close" or "focus",
+        source = source,
+    })
+end
+
+local copy_path = function(state)
+    local node = state.tree:get_node()
+    if not node or not node.path or node.path == "[No Name]" then return end
+
+    if vim.fn.setreg("+", node.path, "c") == 0 then
+        vim.notify("Copied path to clipboard", vim.log.levels.INFO, { title = "Neo-tree" })
+    end
+end
+
+local open_with_system = function(state)
+    local node = state.tree:get_node()
+    if not node or not node.path or not vim.uv.fs_stat(node.path) then return end
+
+    local _, err = vim.ui.open(node.path)
+
+    if err then
+        vim.notify(err, vim.log.levels.WARN, { title = "Neo-tree" })
+    end
+end
+
+require("neo-tree").setup({
+    auto_clean_after_session_restore = true,
+    close_if_last_window = true,
+    popup_border_style = "rounded",
+
+    open_files_do_not_replace_types = {
+        "help",
+        "checkhealth",
+        "man",
+        "terminal",
+        "startuptime",
+        "qf",
+    },
+
+    clipboard = {
+        sync = "universal",
+    },
+
+    commands = {
+        copy_path_to_clipboard = copy_path,
+        open_with_system_application = open_with_system,
+    },
+
+    default_component_configs = {
+        indent = { with_expanders = true },
+        created = {
+            enabled = true,
+            format = "%Y-%m-%d %I:%M %p",
+        },
+        symlink_target = { enabled = true },
+    },
+
+    event_handlers = {
+        {
+            event = "file_opened",
+            handler = function()
+                command.execute({ action = "close" })
+            end
+        },
+        {
+            event = "neo_tree_popup_input_ready",
+            handler = function(args)
+                local opts = { buffer = args.bufnr }
+
+                vim.keymap.set("i", "<esc>", vim.cmd.stopinsert, opts)
+                vim.keymap.set("i", "jk", vim.cmd.stopinsert, opts)
+            end,
+        },
+        {
+            event = "before_file_rename",
+            handler = rename.apply_edits_before_rename,
+        },
+        {
+            event = "before_file_move",
+            handler = rename.apply_edits_before_rename,
+        },
+        {
+            event = "file_renamed",
+            handler = rename.notify_rename_completed,
+        },
+        {
+            event = "file_moved",
+            handler = rename.notify_rename_completed,
+        },
+    },
+
+    source_selector = {
+        winbar = true,
+        content_layout = "center",
+        truncation_character = "...",
+        separator = { left = "/", right = "\\", override = "active" },
+    },
+
+    window = {
+        mappings = {
+            ["<space>"] = "none",
+            ["i"] = "open",
+            ["I"] = "show_file_details",
+            ["Z"] = "expand_all_nodes",
+            ["<C-s>"] = "split_with_window_picker",
+            ["Y"] = "copy_path_to_clipboard",
+            ["O"] = "open_with_system_application",
+            ["<tab>"] = "next_source",
+            ["<s-tab>"] = "prev_source",
+            ["<"] = "none",
+            [">"] = "none",
+        },
+    },
+
+    filesystem = {
+        window = {
+            mappings = {
+                ["L"] = "focus_preview",
+                ["F"] = "clear_filter",
+            },
+        },
+        filtered_items = {
+            hide_gitignored = false,
+            hide_by_name = { "node_modules" },
+            always_show_by_pattern = { ".env*" },
+        },
+        use_libuv_file_watcher = true,
+        follow_current_file = {
+            enabled = true,
+            leave_dirs_open = true,
+        },
+    }
+})
+
+local sources = {
+    { key = "<leader>ef", name = "filesystem" },
+    { key = "<leader>eb", name = "buffers" },
+    { key = "<leader>eg", name = "git_status" },
+}
+
+for _, source in ipairs(sources) do
+    vim.keymap.set("n", source.key, function()
+        open_tree(source.name)
+    end, { desc = "Toggle Neo-tree " .. source.name })
+end
