@@ -1,5 +1,6 @@
 local command = require("neo-tree.command")
 local windows = require("neo-tree.ui.windows")
+local rename = require("ceras.lsp.rename")
 
 local open_tree = function(source)
     local tree = windows.get_location("left")
@@ -75,7 +76,23 @@ require("neo-tree").setup({
                 vim.keymap.set("i", "<esc>", vim.cmd.stopinsert, opts)
                 vim.keymap.set("i", "jk", vim.cmd.stopinsert, opts)
             end,
-        }
+        },
+        {
+            event = "before_file_rename",
+            handler = rename.before,
+        },
+        {
+            event = "before_file_move",
+            handler = rename.before,
+        },
+        {
+            event = "file_renamed",
+            handler = rename.after,
+        },
+        {
+            event = "file_moved",
+            handler = rename.after,
+        },
     },
 
     source_selector = {
