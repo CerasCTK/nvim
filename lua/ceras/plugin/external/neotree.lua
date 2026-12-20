@@ -1,10 +1,18 @@
 local command = require("neo-tree.command")
+local windows = require("neo-tree.ui.windows")
 
 local open_tree = function(source)
-    local focused = vim.bo.filetype == "neo-tree" and vim.b.neo_tree_source == source
+    local tree = windows.get_location("left")
+    local focused = tree.winid == vim.api.nvim_get_current_win()
+
+    if tree.winid ~= 0 and not focused then
+        vim.api.nvim_set_current_win(tree.winid)
+
+        if tree.source == source then return end
+    end
 
     command.execute({
-        action = focused and "close" or "focus",
+        action = (focused and tree.source == source) and "close" or "focus",
         source = source,
     })
 end
@@ -13,6 +21,10 @@ require("neo-tree").setup({
     window = {
         mappings = {
             ["<space>"] = "none",
+            ["<tab>"] = "next_source",
+            ["<s-tab>"] = "prev_source",
+            ["<"] = "none",
+            [">"] = "none",
         },
     },
 })
