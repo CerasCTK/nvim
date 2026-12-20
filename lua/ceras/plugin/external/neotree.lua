@@ -61,6 +61,15 @@ require("neo-tree").setup({
         open_with_system_application = open_with_system,
     },
 
+    default_component_configs = {
+        indent = { with_expanders = true },
+        created = {
+            enabled = true,
+            format = "%Y-%m-%d %I:%M %p",
+        },
+        symlink_target = { enabled = true },
+    },
+
     event_handlers = {
         {
             event = "file_opened",
