@@ -76,6 +76,23 @@ local config = {
                 version = "master",
                 config = "autopairs",
             },
+            {
+                src = "https://github.com/nvim-lua/plenary.nvim",
+                version = "master",
+            },
+            {
+                src = "https://github.com/Muniftanjim/nui.nvim",
+                version = "main",
+            },
+            {
+                src = "https://github.com/nvim-tree/nvim-web-devicons",
+                version = "master",
+            },
+            {
+                src = "https://github.com/nvim-neo-tree/neo-tree.nvim",
+                version = "v3.x",
+                config = "neotree",
+            },
         },
     },
     experimental = {
