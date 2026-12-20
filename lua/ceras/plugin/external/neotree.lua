@@ -32,6 +32,9 @@ require("neo-tree").setup({
     window = {
         mappings = {
             ["<space>"] = "none",
+            ["i"] = "open",
+            ["I"] = "show_file_details",
+            ["Z"] = "expand_all_nodes",
             ["<tab>"] = "next_source",
             ["<s-tab>"] = "prev_source",
             ["<"] = "none",
@@ -40,6 +43,12 @@ require("neo-tree").setup({
     },
 
     filesystem = {
+        window = {
+            mappings = {
+                ["L"] = "focus_preview",
+                ["F"] = "clear_filter",
+            },
+        },
         filtered_items = {
             hide_gitignored = false,
             hide_by_name = { "node_modules" },
