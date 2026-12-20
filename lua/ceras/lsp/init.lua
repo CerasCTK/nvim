@@ -135,16 +135,28 @@ if has_nvim_012 then
     vim.lsp.semantic_tokens.enable(config.lsp.semantic_tokens)
 end
 
+local rename_capabilities = {
+    workspace = {
+        fileOperations = { willRename = true, didRename = true },
+    },
+}
+
 for name, server in pairs(config.lsp.servers) do
     if server.enabled then
+        local overrides = server.config
+
+        if package.loaded["ceras.plugin.external.neotree"] then
+            overrides = vim.tbl_deep_extend("keep", overrides or {}, { capabilities = rename_capabilities })
+        end
+
         if has_nvim_011 then
-            if server.config then
-                vim.lsp.config(name, server.config)
+            if overrides then
+                vim.lsp.config(name, overrides)
             end
 
             vim.lsp.enable(name)
         else
-            lsp.enable_legacy(name, server.config)
+            lsp.enable_legacy(name, overrides)
         end
     end
 end

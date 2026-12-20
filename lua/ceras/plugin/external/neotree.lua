@@ -79,19 +79,19 @@ require("neo-tree").setup({
         },
         {
             event = "before_file_rename",
-            handler = rename.before,
+            handler = rename.apply_edits_before_rename,
         },
         {
             event = "before_file_move",
-            handler = rename.before,
+            handler = rename.apply_edits_before_rename,
         },
         {
             event = "file_renamed",
-            handler = rename.after,
+            handler = rename.notify_rename_completed,
         },
         {
             event = "file_moved",
-            handler = rename.after,
+            handler = rename.notify_rename_completed,
         },
     },
 
