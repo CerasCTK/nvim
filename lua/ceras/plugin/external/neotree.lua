@@ -18,6 +18,17 @@ local open_tree = function(source)
 end
 
 require("neo-tree").setup({
+    auto_clean_after_session_restore = true,
+    close_if_last_window = true,
+    popup_border_style = "rounded",
+
+    source_selector = {
+        winbar = true,
+        content_layout = "center",
+        truncation_character = "...",
+        separator = { left = "/", right = "\\", override = "active" },
+    },
+
     window = {
         mappings = {
             ["<space>"] = "none",
