@@ -108,6 +108,11 @@ local config = {
                 version = "v3.x",
                 config = "neotree",
             },
+            {
+                src = "https://github.com/nvim-lualine/lualine.nvim",
+                version = "master",
+                config = "lualine",
+            },
         },
     },
     experimental = {
