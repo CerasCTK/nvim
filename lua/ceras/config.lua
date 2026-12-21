@@ -113,6 +113,11 @@ local config = {
                 version = "master",
                 config = "lualine",
             },
+            {
+                src = "https://github.com/akinsho/bufferline.nvim",
+                version = "v4.9.1",
+                config = "bufferline",
+            },
         },
     },
     experimental = {
