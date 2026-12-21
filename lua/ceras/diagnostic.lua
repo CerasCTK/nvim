@@ -1,7 +1,16 @@
+local icons = require("ceras.core.icons")
 local diagnostic = vim.diagnostic
 
 diagnostic.config({
     severity_sort = true,
+    signs = {
+        text = {
+            [diagnostic.severity.ERROR] = icons.diagnostic.error,
+            [diagnostic.severity.WARN] = icons.diagnostic.warn,
+            [diagnostic.severity.INFO] = icons.diagnostic.info,
+            [diagnostic.severity.HINT] = icons.diagnostic.hint,
+        },
+    },
     virtual_text = {
         spacing = 2,
         source = "if_many",

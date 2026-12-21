@@ -1,5 +1,6 @@
 local compat = require("ceras.environment.compat")
 local blink = require("blink.cmp")
+local icons = require("ceras.core.icons")
 
 local hex_color = function(text)
     if type(text) ~= "string" then return end
@@ -30,7 +31,7 @@ end
 
 local kind_icon = {
     text = function(ctx)
-        local icon = item_color(ctx) and "■" or ctx.kind_icon
+        local icon = item_color(ctx) and icons.ui.color or ctx.kind_icon
 
         return icon .. ctx.icon_gap
     end,

@@ -1,6 +1,7 @@
 local command = require("neo-tree.command")
 local windows = require("neo-tree.ui.windows")
 local rename = require("ceras.lsp.rename")
+local icons = require("ceras.core.icons")
 
 local open_tree = function(source)
     local tree = windows.get_location("left")
@@ -66,6 +67,14 @@ require("neo-tree").setup({
         created = {
             enabled = true,
             format = "%Y-%m-%d %I:%M %p",
+        },
+        git_status = {
+            symbols = {
+                added = icons.git.added,
+                modified = icons.git.changed,
+                deleted = icons.git.removed,
+                untracked = icons.git.untracked,
+            },
         },
         symlink_target = { enabled = true },
     },

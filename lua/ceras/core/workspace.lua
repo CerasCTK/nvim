@@ -1,5 +1,6 @@
 local config = require("ceras.config")
 local platform = require("ceras.environment.platform")
+local icons = require("ceras.core.icons")
 
 local M = {}
 
@@ -270,7 +271,9 @@ M.select_mode = function()
     local current_mode = M.get_mode()
     local selected_mode = vim.w.workspace_mode or "inherit"
 
-    local label = selected_mode == "inherit" and ("inherit → " .. current_mode) or selected_mode
+    local label = selected_mode == "inherit"
+        and ("inherit " .. icons.ui.arrow .. " " .. current_mode)
+        or selected_mode
 
     vim.ui.select(
         selectable_modes,

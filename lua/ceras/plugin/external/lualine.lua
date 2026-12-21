@@ -1,3 +1,5 @@
+local icons = require("ceras.core.icons")
+
 local wide = function(width)
     return function()
         return vim.o.columns >= width
@@ -68,7 +70,7 @@ require("lualine").setup({
         lualine_c = {
             {
                 "branch",
-                icon = "",
+                icon = icons.git.branch,
                 cond = wide(80),
             },
             {
@@ -84,8 +86,8 @@ require("lualine").setup({
                 shorting_target = 0,
                 padding = { left = 0, right = 1 },
                 symbols = {
-                    modified = "●",
-                    readonly = "",
+                    modified = icons.buffer.modified,
+                    readonly = icons.buffer.readonly,
                 },
                 fmt = function(name)
                     name = name:gsub("\\", "/")
@@ -102,10 +104,10 @@ require("lualine").setup({
             {
                 "diagnostics",
                 symbols = {
-                    error = " ",
-                    warn = " ",
-                    info = " ",
-                    hint = " ",
+                    error = icons.diagnostic.error .. " ",
+                    warn = icons.diagnostic.warn .. " ",
+                    info = icons.diagnostic.info .. " ",
+                    hint = icons.diagnostic.hint .. " ",
                 },
                 cond = wide(55),
             },
