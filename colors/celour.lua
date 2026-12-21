@@ -299,6 +299,19 @@ local profiles = {
 
 local M = { profiles = profiles }
 
+local mono = {
+  Azure="base05", Blue="base04", Cyan="folder_bg", Green="base06", Grey="base03",
+  Orange="orange", Purple="base0A", Red="base07", Yellow="base09",
+}
+local tinted = {
+  Azure="nord_blue", Blue="blue", Cyan="cyan", Green="green", Grey="base03",
+  Orange="orange", Purple="purple", Red="red", Yellow="yellow",
+}
+
+function M.icon_roles(key)
+  return (profiles[key] or profiles.corona) == profiles.corona and mono or tinted
+end
+
 function M.get(mode, key)
   local profile = profiles[key] or profiles.corona
   local colors
@@ -317,8 +330,47 @@ return M
 end)()
 
 local plugins = (function()
--- Static links only. No plugin imports, event handlers or keymaps.
-return function(paint, link)
+-- Slanted separators use the strip background as ink. Bufferline also copies
+-- each buffer's highlight into dynamically generated file icon groups.
+local function setup_bufferline(c)
+  local api = vim.api
+  local group = api.nvim_create_augroup("CelourBufferline", { clear = true })
+  local function apply()
+    local config = package.loaded["bufferline.config"]
+    local hl = package.loaded["bufferline.highlights"]
+    local cfg = config and config.get and config.get()
+    if not (cfg and cfg.options and cfg.highlights and hl and hl.set) then return end
+    local style = cfg.options.separator_style
+    if not (style == "slant" or style == "padded_slant" or style == "slope" or style == "padded_slope") then return end
+    if cfg.options.themable == false or (cfg.user and cfg.user.highlights) then return end
+    local fill = c.darker_black
+    for name, spec in pairs(cfg.highlights) do
+      local edge = name:match("^separator") or name:match("^tab_separator")
+      local strip = name == "fill" or name == "trunc_marker" or name == "offset_separator" or name == "group_separator"
+      if spec.hl_group and spec.bg and name ~= "group_label" then
+        spec.bg = strip and fill or name:match("_selected$") and c.one_bg3 or c.one_bg2
+        if edge then
+          spec.fg = fill
+        elseif name == "indicator_visible" then
+          spec.fg = spec.bg
+        end
+        -- Keep the selected underline continuous across both slanted edges.
+        if spec.underline then spec.sp = c.base09 end
+        spec.default = false
+        hl.set(spec.hl_group, spec)
+      end
+    end
+    if hl.reset_icon_hl_cache then hl.reset_icon_hl_cache() end
+  end
+  api.nvim_create_autocmd("OptionSet", { group=group, pattern="tabline", callback=apply })
+  api.nvim_create_autocmd("VimEnter", { group=group, once=true, callback=apply })
+  api.nvim_create_autocmd("ColorScheme", { group=group, pattern="celour", callback=apply })
+  api.nvim_create_autocmd("ColorSchemePre", { group=group, once=true, callback=function()
+    api.nvim_clear_autocmds({ group=group })
+  end })
+end
+
+return function(paint, link, colors, icon_roles)
   link("CursorLine", "TreesitterContext TreesitterContextLineNumber")
   paint("TreesitterContextBottom TreesitterContextLineNumberBottom", nil, nil, "underline", "guide")
   paint("IblIndent IblWhitespace SnacksIndent MiniIndentscopeSymbolOff", "guide")
@@ -329,9 +381,9 @@ return function(paint, link)
   link("Visual", "TelescopeSelection MiniPickMatchCurrent TroublePreview BqfPreviewCursor SearchLens SpectreSearch GrugFarSearchMatch")
   link("PmenuMatch", "TelescopeMatching SnacksPickerMatch MiniPickMatchRanges WhichKeyValue")
   link("Title", "TelescopePromptPrefix WhichKey WhichKeyGroup TroubleSource TroubleCount QuickerHeader")
-  link("Directory", "OilDir OilDirIcon NvimTreeFolderName NvimTreeOpenedFolderName NeoTreeDirectoryName NeoTreeDirectoryIcon MiniFilesDirectory")
-  link("Comment", "OilHidden OilLinkTarget NvimTreeGitIgnored NeoTreeGitIgnored SnacksPickerComment TroubleLocation QuickerFilename")
-  link("Function", "NvimTreeRootFolder NeoTreeRootName MiniFilesTitleFocused")
+  link("Directory", "OilDir OilDirIcon NvimTreeFolderName NvimTreeOpenedFolderName MiniFilesDirectory")
+  link("Comment", "OilHidden OilLinkTarget NvimTreeGitIgnored SnacksPickerComment TroubleLocation QuickerFilename")
+  link("Function", "NvimTreeRootFolder MiniFilesTitleFocused")
   link("CurSearch", "FlashLabel LeapLabelPrimary LeapLabelSecondary HopNextKey SneakLabel HlSearchLensCur IncSearchLensCur")
   link("Search", "FlashMatch LeapMatch HlSearchLens IncSearchLens BqfPreviewRange")
   link("Comment", "FlashBackdrop LeapBackdrop HopUnmatched")
@@ -339,6 +391,37 @@ return function(paint, link)
   link("Special", "UndoTreeSaved UndoTreeHead BookmarkSign MarkSign NumMark")
   link("Visual", "BookmarkLine MarksSignHL MiniCursorword MiniCursorwordCurrent IlluminatedWordText IlluminatedWordRead")
   link("LspReferenceWrite", "IlluminatedWordWrite")
+  -- Neo-tree keeps its own groups for the source selector and floating panels.
+  link("Pmenu", "NeoTreeNormal NeoTreeNormalNC NeoTreeSignColumn")
+  link("NormalFloat", "NeoTreeFloatNormal")
+  link("FloatBorder", "NeoTreeFloatBorder")
+  link("FloatTitle", "NeoTreeFloatTitle")
+  link("StatusLine", "NeoTreeStatusLine")
+  link("StatusLineNC", "NeoTreeStatusLineNC")
+  link("Directory", "NeoTreeDirectoryName NeoTreeDirectoryIcon")
+  link("DiagnosticError", "NeoTreeGitConflict")
+  link("Added", "NeoTreeGitStaged")
+  link("Changed", "NeoTreeGitUnstaged NeoTreeModified")
+  link("DiagnosticInfo", "NeoTreeGitRenamed NeoTreeGitUntracked")
+  paint("NeoTreeCursorLine", nil, "focus")
+  paint("NeoTreeSelected NeoTreePreview", "bright", "select", "bold")
+  paint("NeoTreeRootName NeoTreeFilterTerm", "accent", nil, "bold")
+  paint("NeoTreeFileName NeoTreeFileIcon", "fg")
+  paint("NeoTreeFileNameOpened NeoTreeFileStatsHeader", "bright", nil, "bold")
+  paint("NeoTreeExpander NeoTreeBufferNumber NeoTreeDotfile NeoTreeSymbolicLinkTarget", "soft")
+  paint("NeoTreeDimText NeoTreeFadeText1 NeoTreeFadeText2 NeoTreeMessage NeoTreeFileStats", "muted")
+  paint("NeoTreeGitIgnored NeoTreeHiddenByName NeoTreeIgnored NeoTreeWindowsHidden", "muted")
+  paint("NeoTreeIndentMarker NeoTreeWinSeparator NeoTreeVertSplit", "edge")
+  paint("NeoTreeEndOfBuffer", "panel", "panel")
+  paint("NeoTreeTitleBar NeoTreeTabActive", "accent", "panel", "bold")
+  paint("NeoTreeTabInactive", "muted", "panel")
+  paint("NeoTreeTabSeparatorActive NeoTreeTabSeparatorInactive", "edge", "panel")
+
+  paint("WindowPickerStatusLine WindowPickerWinBar", "bg", "accent", "bold")
+  paint("WindowPickerStatusLineNC WindowPickerWinBarNC", "bright", "select", "bold")
+  paint("CelourPickerLetter", "accent", "float", "bold")
+  paint("CelourPickerBorder", "accent", "float")
+
   -- Snacks Explorer, buffers and Git status use the same picker windows.
   link("Pmenu", "SnacksNormal SnacksNormalNC SnacksPicker SnacksPickerBox SnacksPickerList SnacksPickerInput")
   link("NormalFloat", "SnacksPickerPreview")
@@ -418,10 +501,10 @@ return function(paint, link)
   link("Title", "DapUIScope DapUIThread DapUIWatchesValue DapUIFrameName NeotestFocused")
   link("Function", "DapUIFunction DapUIPlayPause DapUIRestart")
   link("Visual", "DapStoppedLine DapUIBreakpointsLine")
-  link("TabLineFill", "BufferLineFill BufferLineSeparator BufferLineSeparatorSelected MiniTablineFill")
-  link("TabLine", "BufferLineBackground BufferLineBufferVisible BufferLineTab MiniTablineHidden MiniTablineVisible")
-  link("TabLineSel", "BufferLineBufferSelected BufferLineTabSelected BufferLineIndicatorSelected MiniTablineCurrent")
-  link("Title", "BufferLineModified BufferLineModifiedSelected BufferLineModifiedVisible")
+  setup_bufferline(colors)
+  link("TabLineFill", "MiniTablineFill")
+  link("TabLine", "MiniTablineHidden MiniTablineVisible")
+  link("TabLineSel", "MiniTablineCurrent")
   link("StatusLine", "MiniStatuslineFileinfo MiniStatuslineDevinfo MiniStatuslineFilename")
   link("CurSearch", "MiniStatuslineModeNormal MiniStatuslineModeInsert MiniStatuslineModeVisual")
   link("Title", "DashboardHeader AlphaHeader SnacksDashboardHeader MiniStarterHeader LazyH1 MasonHeader FidgetTitle")
@@ -445,8 +528,8 @@ return function(paint, link)
   link("CursorLine", "RenderMarkdownCode RenderMarkdownCodeInline")
   link("Type", "texCmd texMathCmd texEnvArgName")
   link("Special", "texMathZone texMathDelim")
-  for _, name in ipairs({"Azure","Blue","Cyan","Green","Grey","Orange","Purple","Red","Yellow"}) do
-    link("Special", "MiniIcons"..name)
+  for name, role in pairs(icon_roles) do
+    vim.api.nvim_set_hl(0, "MiniIcons"..name, { fg=colors[role] })
   end
 end
 end)()
@@ -467,6 +550,7 @@ end
 function M.palette()
   local c = palettes.get(vim.o.background, vim.g.celour_variant)
   return {
+    colors=c,
     bg=c.base00, panel=c.black2, line=c.base01, raised=c.one_bg2,
     select=c.base02, edge=c.grey, guide=c.line,
     muted=c.base03, soft=c.base04, fg=c.base05, bright=c.base07,
@@ -488,8 +572,7 @@ end
 local function setup_glass()
   local value = vim.g.celour_glass
   local amount = (value == nil or value == true) and 8 or tonumber(value)
-  if not amount or amount < 1 then return end
-  amount = math.min(100, math.floor(amount))
+  amount = math.max(0, math.min(100, math.floor(amount or 0)))
   local api = vim.api
   local group = api.nvim_create_augroup("CelourGlass", { clear = true })
   local previous, active = {}, true
@@ -515,12 +598,29 @@ local function setup_glass()
   end
 
   api.nvim_create_autocmd("WinNew", { group = group, callback = function()
-    local win = api.nvim_get_current_win()
-    vim.schedule(function() apply(win) end)
+    -- Big letters have no filetype or dedicated highlights. Only style floats
+    -- opened directly by this renderer, before the picker waits for input.
+    local hint = package.loaded["window-picker.hints.floating-big-letter-hint"]
+    if type(hint) == "table" then
+      local caller = debug.getinfo(3, "f")
+      if caller and caller.func == hint._show_letter_in_window then
+        -- WinNew runs before the scratch buffer receives its window defaults.
+        api.nvim_set_option_value("winhighlight",
+          "Normal:CelourPickerLetter,NormalFloat:CelourPickerLetter,FloatBorder:CelourPickerBorder",
+          { win = 0 })
+        return
+      end
+    end
+    if amount > 0 then
+      local win = api.nvim_get_current_win()
+      vim.schedule(function() apply(win) end)
+    end
   end })
-  api.nvim_create_autocmd("WinClosed", { group = group, callback = function(ev)
-    previous[tonumber(ev.match)] = nil
-  end })
+  if amount > 0 then
+    api.nvim_create_autocmd("WinClosed", { group = group, callback = function(ev)
+      previous[tonumber(ev.match)] = nil
+    end })
+  end
   api.nvim_create_autocmd("ColorSchemePre", { group = group, once = true, callback = function()
     active = false
     for win, state in pairs(previous) do
@@ -531,8 +631,81 @@ local function setup_glass()
     api.nvim_clear_autocmds({ group = group })
   end })
   -- Only scan existing windows on a reload or late activation.
-  if vim.v.vim_did_enter == 1 or vim.fn.winnr("$") > 1 then
+  if amount > 0 and (vim.v.vim_did_enter == 1 or vim.fn.winnr("$") > 1) then
     for _, win in ipairs(api.nvim_list_wins()) do apply(win) end
+  end
+end
+
+-- Git's limit is measured in screen columns, including tabs and wide characters.
+-- Tree-sitter can mark the whole subject as a heading, so add a window-local
+-- prefix match. Vim's regexp engine updates it as the user types.
+local function setup_commit()
+  local api = vim.api
+  local group = api.nvim_create_augroup("CelourCommit", { clear = true })
+  local limit = math.floor(tonumber(vim.g.gitcommit_summary_length) or 50)
+  if limit == 0 then return end
+  local prefix = limit < 0 and [[.\+]] or ([[\%(\%<]] .. (limit + 1) .. [[v.\)\+]])
+  local pattern = [[^\%1l\%([#;]\)\@!]] .. prefix
+  local windows = {}
+  local function clear(win)
+    local id = windows[win]
+    windows[win] = nil
+    if id and api.nvim_win_is_valid(win) then
+      pcall(vim.fn.matchdelete, id, win)
+    end
+  end
+  local watching = false
+  local function attach(buf)
+    if vim.bo[buf].filetype ~= "gitcommit" then return end
+    -- BufWinLeave only fires for the last view of a buffer.
+    if not watching then
+      watching = true
+      api.nvim_create_autocmd("BufWinEnter", {
+        group = group, callback = function(ev)
+          local win = api.nvim_get_current_win()
+          if windows[win] and vim.bo[ev.buf].filetype ~= "gitcommit" then clear(win) end
+        end,
+      })
+      api.nvim_create_autocmd("WinClosed", {
+        group = group, callback = function(ev) windows[tonumber(ev.match)] = nil end,
+      })
+    end
+    api.nvim_clear_autocmds({ group = group, buffer = buf })
+    local function show(win)
+      if not windows[win] then
+        windows[win] = vim.fn.matchadd("gitcommitSummary", pattern, -1, -1, { window = win })
+      end
+    end
+    api.nvim_create_autocmd({ "BufWinEnter", "WinEnter" }, {
+      group = group, buffer = buf, callback = function() show(api.nvim_get_current_win()) end,
+    })
+    api.nvim_create_autocmd("BufWinLeave", {
+      group = group, buffer = buf, callback = function() clear(api.nvim_get_current_win()) end,
+    })
+    api.nvim_create_autocmd("FileType", {
+      group = group, buffer = buf, callback = function()
+        if vim.bo[buf].filetype == "gitcommit" then return end
+        for _, win in ipairs(vim.fn.win_findbuf(buf)) do clear(win) end
+        api.nvim_clear_autocmds({ group = group, buffer = buf })
+      end,
+    })
+    for _, win in ipairs(vim.fn.win_findbuf(buf)) do show(win) end
+  end
+  api.nvim_create_autocmd("FileType", {
+    group = group, pattern = "gitcommit", callback = function(ev) attach(ev.buf) end,
+  })
+  api.nvim_create_autocmd("ColorSchemePre", {
+    group = group, once = true, callback = function()
+      for win in pairs(windows) do clear(win) end
+      api.nvim_clear_autocmds({ group = group })
+    end,
+  })
+  if vim.v.vim_did_enter == 1 then
+    for _, buf in ipairs(api.nvim_list_bufs()) do
+      if api.nvim_buf_is_loaded(buf) then attach(buf) end
+    end
+  elseif vim.bo.filetype == "gitcommit" then
+    attach(api.nvim_get_current_buf())
   end
 end
 
@@ -567,8 +740,32 @@ function M.load()
   paint("SpecialKey", "muted")
   paint("Folded StatusLineNC TabLine WinBarNC", "muted", "panel")
   paint("StatusLine WinBar", "fg", "status")
+
+  -- Statusline
+  paint("StatusModeNormal", "bg", "accent", "bold")
+  paint("StatusModeInsert", "bg", "hint", "bold")
+  paint("StatusModeVisual", "bg", "keyword", "bold")
+  paint("StatusModeReplace", "bg", "error", "bold")
+  paint("StatusModeCommand", "bg", "info", "bold")
+  paint("StatusModeTerminal", "bg", "special", "bold")
+
+  paint("StatusFile", "bright", "status", "bold")
+  paint("StatusPath", "muted", "status")
+  paint("StatusModified", "accent", "status", "bold")
+  paint("StatusInfo", "soft", "status")
+  paint("StatusPosition", "bright", "raised", "bold")
+
+  paint("StatusDiagnosticError", "error", "status")
+  paint("StatusDiagnosticWarn", "warn", "status")
+  paint("StatusDiagnosticInfo", "info", "status")
+  paint("StatusDiagnosticHint", "hint", "status")
+
   paint("TabLineFill MsgSeparator", "soft", "panel")
   paint("TabLineSel", "bright", "bg", "bold")
+  paint("TabLineVisible", "fg", "panel")
+  paint("TabLineSeparator", "guide", "panel")
+  paint("TabLineAccent", "accent", "panel")
+  paint("TabLineAccentSel", "accent", "bg")
   paint("Visual VisualNOS QuickFixLine", "bright", "select")
   paint("Search Substitute", "bg", "silver")
   paint("CurSearch IncSearch", "bg", "accent", "bold")
@@ -634,6 +831,9 @@ function M.load()
   paint("LspReferenceRead LspReferenceText LspReferenceTarget", nil, "raised")
   paint("LspReferenceWrite", nil, "raised", "underline")
   link("MatchParen", "LspSignatureActiveParameter SnippetTabstop")
+  paint("gitcommitSummary", "bright", nil, "bold")
+  paint("gitcommitOverflow", "soft")
+  link("Identifier", "gitcommitFirstLine @markup.heading.gitcommit")
   paint("DiffAdd", nil, "add")
   paint("DiffDelete", "error", "delete")
   paint("DiffChange", nil, "change")
@@ -659,7 +859,8 @@ function M.load()
     paint("Spell"..name, nil, nil, "undercurl", tone)
   end
   package.loaded['lualine.themes.celour'] = nil
-  plugins(paint, link)
+  plugins(paint, link, p.colors, palettes.icon_roles(vim.g.celour_variant))
+  setup_commit()
   setup_glass()
   for i, color in ipairs(p.ansi) do
     vim.g["terminal_color_"..(i-1)] = color
