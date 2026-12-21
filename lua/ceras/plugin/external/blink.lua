@@ -2,6 +2,27 @@ local compat = require("ceras.environment.compat")
 local blink = require("blink.cmp")
 local icons = require("ceras.core.icons")
 
+local config_dir = vim.fs.normalize(vim.fn.stdpath("config")) .. "/"
+
+local filter_require = function(ctx, items)
+    if vim.bo[ctx.bufnr].filetype ~= "lua" then return items end
+
+    local before = ctx.line:sub(1, ctx.cursor[2])
+    local prefix = before:match([[%f[%w_]require%s*%(?%s*["']([%w_%.%-]+%.)[%w_%-]*$]])
+
+    if not prefix then return items end
+
+    local path = vim.fs.normalize(vim.api.nvim_buf_get_name(ctx.bufnr))
+
+    if not vim.startswith(path, config_dir) then return items end
+
+    return vim.tbl_filter(function(item)
+        return item.client_name ~= "lua_ls"
+            or item.kind ~= vim.lsp.protocol.CompletionItemKind.File
+            or vim.startswith(item.label, prefix)
+    end, items)
+end
+
 local hex_color = function(text)
     if type(text) ~= "string" then return end
 
@@ -61,6 +82,13 @@ blink.setup({
     fuzzy = {
         implementation = rust_library and "prefer_rust" or "lua",
         prebuilt_binaries = { download = false },
+    },
+    sources = {
+        providers = {
+            lsp = {
+                transform_items = filter_require,
+            },
+        },
     },
     cmdline = {
         keymap = {
