@@ -1,5 +1,8 @@
 local compat = require("ceras.environment.compat")
 
+-- Use "mini.icons" or "nvim-web-devicons".
+local icon_provider = "mini.icons"
+
 local config = {
     color = {
         scheme = "celour",
@@ -85,8 +88,15 @@ local config = {
                 version = "main",
             },
             {
+                src = "https://github.com/nvim-mini/mini.icons",
+                version = "v0.17.0",
+                enabled = icon_provider == "mini.icons",
+                config = "mini-icons",
+            },
+            {
                 src = "https://github.com/nvim-tree/nvim-web-devicons",
                 version = "master",
+                enabled = icon_provider == "nvim-web-devicons",
             },
             {
                 src = "https://github.com/s1n7ax/nvim-window-picker",
