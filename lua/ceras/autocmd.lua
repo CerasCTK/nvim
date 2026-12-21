@@ -316,7 +316,7 @@ vim.api.nvim_create_autocmd({ "InsertEnter", "WinLeave" }, {
     group = auto_cursorline_group,
     desc = "Automatically disable cursorline when leaving a window or entering Insert mode",
     callback = function()
-        if vim.wo.cursorline then
+        if vim.bo.filetype ~= "neo-tree" and vim.wo.cursorline then
             vim.w.auto_cursorline = true
             vim.wo.cursorline = false
         end
