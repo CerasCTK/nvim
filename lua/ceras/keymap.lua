@@ -118,7 +118,13 @@ vim.keymap.set("n", "<c-u>", "<c-u>zz", { desc = "Scroll up half page and center
 vim.keymap.set("n", "{", "{zz", { desc = "Jump to previous paragraph and center cursor" })
 vim.keymap.set("n", "}", "}zz", { desc = "Jump to next paragraph and center cursor" })
 
-vim.keymap.set("n", "J", "mzJ`z", { desc = "Join lines without moving cursor" })
+vim.keymap.set("n", "J", function()
+    local view = vim.fn.winsaveview()
+
+    vim.cmd("normal! " .. vim.v.count1 .. "J")
+
+    vim.fn.winrestview(view)
+end, { desc = "Join lines without moving cursor" })
 
 vim.keymap.set("v", ">", ">gv", { desc = "Indent and maintain visual selection" })
 vim.keymap.set("v", "<", "<gv", { desc = "Outdent and maintain visual selection" })
@@ -225,8 +231,8 @@ vim.keymap.set("n", "zk", "zckzOzz", { desc = "Close current fold and move to pr
 
 vim.keymap.set("n", "<leader>i", vim.show_pos, { desc = "Show syntax highlight under cursor" })
 
-vim.keymap.set("n", "gco", "o<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add comment below" })
-vim.keymap.set("n", "gcO", "O<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add comment above" })
+vim.keymap.set("n", "gco", "o<esc>V\"_cx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add comment below" })
+vim.keymap.set("n", "gcO", "O<esc>V\"_cx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add comment above" })
 
 vim.keymap.set(
     { "n", "x" },
