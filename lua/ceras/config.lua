@@ -51,6 +51,11 @@ local config = {
         mode = "online",
         external = {
             {
+                src = "https://github.com/rcarriga/nvim-notify",
+                version = "master",
+                config = "notify",
+            },
+            {
                 src = "https://github.com/nvim-treesitter/nvim-treesitter",
                 version = "main",
                 enabled = compat.has("0.12"),
