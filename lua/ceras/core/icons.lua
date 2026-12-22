@@ -18,6 +18,10 @@ return {
         close = "󰅖",
         pinned = "󰐃",
     },
+    fold = {
+        open = "",
+        closed = "",
+    },
     editor = {
         indent = "│",
         color = "■",
