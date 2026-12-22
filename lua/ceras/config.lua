@@ -56,11 +56,6 @@ local config = {
                 config = "notify",
             },
             {
-                src = "https://github.com/j-hui/fidget.nvim",
-                version = "v1.6.1",
-                config = "fidget",
-            },
-            {
                 src = "https://github.com/nvim-treesitter/nvim-treesitter",
                 version = "main",
                 enabled = compat.has("0.12"),
@@ -108,6 +103,12 @@ local config = {
             {
                 src = "https://github.com/Muniftanjim/nui.nvim",
                 version = "main",
+                config = "nui",
+            },
+            {
+                src = "https://github.com/folke/noice.nvim",
+                version = "7bfd942445fb63089b59f97ca487d605e715f155",
+                config = "noice",
             },
             {
                 src = "https://github.com/nvim-mini/mini.icons",

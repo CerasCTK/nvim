@@ -21,8 +21,6 @@ notify.setup({
     end,
 })
 
-vim.notify = notify
-
 vim.keymap.set("n", "<leader>nd", function()
     notify.dismiss({ silent = true, pending = true })
 end, { desc = "Dismiss notifications" })
