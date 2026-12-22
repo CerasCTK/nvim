@@ -20,7 +20,17 @@ require("statuscol").setup({
     bt_ignore = { "nofile", "prompt", "terminal", "quickfix" },
     segments = {
         {
-            text = { "%s" },
+            sign = {
+                namespace = { "gitsigns" },
+                colwidth = 1,
+            },
+            click = "v:lua.ScSa",
+        },
+        {
+            sign = {
+                name = { ".*" },
+                namespace = { ".*" },
+            },
             click = "v:lua.ScSa",
         },
         {
@@ -34,6 +44,7 @@ require("statuscol").setup({
         { text = { " " } },
     },
     clickhandlers = {
+        gitsigns = left_click(builtin.gitsigns_click),
         ["diagnostic.signs"] = left_click(builtin.diagnostic_click),
         FoldOpen = left_click(builtin.foldopen_click),
         FoldClose = left_click(builtin.foldclose_click),

@@ -5,6 +5,7 @@ return {
         changed = "",
         removed = "",
         untracked = "󰞋",
+        gutter = "▎",
     },
     diagnostic = {
         error = "",

@@ -144,6 +144,11 @@ local config = {
                 config = "navic",
             },
             {
+                src = "https://github.com/lewis6991/gitsigns.nvim",
+                version = "v1.0.2",
+                config = "gitsigns",
+            },
+            {
                 src = "https://github.com/luukvbaal/statuscol.nvim",
                 version = "887b8a03ea3804628505c9002fd07bd06a3db2e0",
                 config = "statuscolumn",
