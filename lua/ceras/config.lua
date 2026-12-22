@@ -3,6 +3,8 @@ local compat = require("ceras.environment.compat")
 -- Use "mini.icons" or "nvim-web-devicons".
 local icon_provider = "mini.icons"
 
+local use_dropbar = compat.has("0.11")
+
 local config = {
     color = {
         scheme = "celour",
@@ -107,6 +109,18 @@ local config = {
                 src = "https://github.com/nvim-neo-tree/neo-tree.nvim",
                 version = "v3.x",
                 config = "neotree",
+            },
+            {
+                src = "https://github.com/Bekaboo/dropbar.nvim",
+                version = "v14.3.1",
+                enabled = use_dropbar,
+                config = "dropbar",
+            },
+            {
+                src = "https://github.com/SmiteshP/nvim-navic",
+                version = "455808fd0fae06e6d70fadfd61432275db8f34ce",
+                enabled = not use_dropbar,
+                config = "navic",
             },
             {
                 src = "https://github.com/nvim-lualine/lualine.nvim",
