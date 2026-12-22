@@ -68,6 +68,16 @@ local config = {
                 config = "treesitter-context",
             },
             {
+                src = "https://github.com/lukas-reineke/indent-blankline.nvim",
+                version = "v3.11.1",
+                config = "indent-blankline",
+            },
+            {
+                src = "https://github.com/nvim-mini/mini.indentscope",
+                version = "v0.19.0",
+                config = "mini-indentscope",
+            },
+            {
                 src = "https://github.com/rafamadriz/friendly-snippets",
                 version = "main",
             },

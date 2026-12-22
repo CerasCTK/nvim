@@ -19,6 +19,7 @@ return {
         pinned = "󰐃",
     },
     ui = {
+        indent = "│",
         arrow = "→",
         color = "■",
     },
