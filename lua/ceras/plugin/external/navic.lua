@@ -4,7 +4,7 @@ local icons = require("ceras.core.icons")
 
 navic.setup({
     lsp = { auto_attach = true },
-    separator = " " .. icons.ui.arrow .. " ",
+    separator = " " .. icons.separator.arrow .. " ",
     depth_limit = 4,
     lazy_update_context = true,
 })

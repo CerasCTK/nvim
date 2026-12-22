@@ -8,8 +8,8 @@ end)
 
 require("ibl").setup({
     indent = {
-        char = icons.ui.indent,
-        tab_char = icons.ui.indent,
+        char = icons.editor.indent,
+        tab_char = icons.editor.indent,
     },
     scope = { enabled = false },
     exclude = {

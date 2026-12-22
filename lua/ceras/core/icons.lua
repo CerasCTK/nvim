@@ -18,18 +18,17 @@ return {
         close = "󰅖",
         pinned = "󰐃",
     },
-    ui = {
+    editor = {
         indent = "│",
-        arrow = "→",
         color = "■",
-        done = "",
-        command = "",
-        search_down = " ",
-        search_up = " ",
-        input = "󰥻",
-        lua = "",
-        help = "",
-        calculator = "",
+    },
+    separator = {
+        arrow = "→",
+    },
+    cmdline = {
         shell = "",
+    },
+    progress = {
+        done = "",
     },
 }

@@ -272,7 +272,7 @@ M.select_mode = function()
     local selected_mode = vim.w.workspace_mode or "inherit"
 
     local label = selected_mode == "inherit"
-        and ("inherit " .. icons.ui.arrow .. " " .. current_mode)
+        and ("inherit " .. icons.separator.arrow .. " " .. current_mode)
         or selected_mode
 
     vim.ui.select(

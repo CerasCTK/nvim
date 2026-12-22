@@ -52,7 +52,7 @@ end
 
 local kind_icon = {
     text = function(ctx)
-        local icon = item_color(ctx) and icons.ui.color or ctx.kind_icon
+        local icon = item_color(ctx) and icons.editor.color or ctx.kind_icon
 
         return icon .. ctx.icon_gap
     end,

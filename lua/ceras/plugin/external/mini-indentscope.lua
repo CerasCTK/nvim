@@ -26,7 +26,7 @@ vim.api.nvim_create_autocmd({ "BufWinEnter", "FileType" }, {
 })
 
 scope.setup({
-    symbol = icons.ui.indent,
+    symbol = icons.editor.indent,
     options = {
         try_as_border = true,
     },

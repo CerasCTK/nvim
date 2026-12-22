@@ -3,14 +3,7 @@ local icons = require("ceras.core.icons")
 require("noice").setup({
     cmdline = {
         format = {
-            cmdline = { icon = icons.ui.command },
-            search_down = { icon = icons.ui.search_down },
-            search_up = { icon = icons.ui.search_up },
-            lua = { icon = icons.ui.lua },
-            help = { icon = icons.ui.help },
-            calculator = { icon = icons.ui.calculator },
-            filter = { icon = icons.ui.shell },
-            input = { icon = icons.ui.input },
+            filter = { icon = icons.cmdline.shell },
         },
     },
     popupmenu = { enabled = false },
@@ -19,7 +12,7 @@ require("noice").setup({
         progress = {
             view = "mini",
             format_done = {
-                { icons.ui.done .. " ", hl_group = "NoiceLspProgressSpinner" },
+                { icons.progress.done .. " ", hl_group = "NoiceLspProgressSpinner" },
                 { "{data.progress.title} ", hl_group = "NoiceLspProgressTitle" },
                 { "{data.progress.client}", hl_group = "NoiceLspProgressClient" },
             },
