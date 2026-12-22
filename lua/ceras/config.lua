@@ -56,6 +56,11 @@ local config = {
                 config = "notify",
             },
             {
+                src = "https://github.com/j-hui/fidget.nvim",
+                version = "v1.6.1",
+                config = "fidget",
+            },
+            {
                 src = "https://github.com/nvim-treesitter/nvim-treesitter",
                 version = "main",
                 enabled = compat.has("0.12"),

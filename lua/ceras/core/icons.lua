@@ -22,5 +22,6 @@ return {
         indent = "│",
         arrow = "→",
         color = "■",
+        done = "",
     },
 }
