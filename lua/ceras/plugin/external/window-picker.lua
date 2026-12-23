@@ -11,6 +11,7 @@ require("window-picker").setup({
                 "startuptime",
                 "neo-tree",
                 "neo-tree-popup",
+                "notify",
                 "qf",
             },
             buftype = { "terminal" },
