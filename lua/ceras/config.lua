@@ -37,6 +37,7 @@ local config = {
         inlay_hint = false,
         codelens = false,
         semantic_tokens = true,
+        document_highlight = true,
         servers = {
             lua_ls = {
                 enabled = true,

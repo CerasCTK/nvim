@@ -109,6 +109,10 @@ end
 
 keymap.setup(keymap_specs)
 
+if config.lsp.document_highlight then
+    require("ceras.lsp.references")
+end
+
 if has_nvim_012 then
     vim.lsp.codelens.enable(config.lsp.codelens)
 else
