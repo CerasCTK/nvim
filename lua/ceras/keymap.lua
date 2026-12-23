@@ -1,3 +1,5 @@
+local scroll = require("ceras.core.scroll")
+
 vim.g.mapleader = " "
 
 vim.keymap.set("i", "jk", "<esc>", { desc = "Quick exit insert mode" })
@@ -113,8 +115,11 @@ vim.keymap.set(
     { desc = "Previous character search match", expr = true }
 )
 
-vim.keymap.set("n", "<c-d>", "<c-d>zz", { desc = "Scroll down half page and center cursor" })
-vim.keymap.set("n", "<c-u>", "<c-u>zz", { desc = "Scroll up half page and center cursor" })
+vim.keymap.set("n", "<c-d>", scroll.action("<c-d>zz"), { desc = "Scroll down half page and center cursor" })
+vim.keymap.set("n", "<c-u>", scroll.action("<c-u>zz"), { desc = "Scroll up half page and center cursor" })
+vim.keymap.set("n", "<c-f>", scroll.action("<c-f>zz"), { desc = "Scroll down one page and center cursor" })
+vim.keymap.set("n", "<c-b>", scroll.action("<c-b>zz"), { desc = "Scroll up one page and center cursor" })
+
 vim.keymap.set("n", "{", "{zz", { desc = "Jump to previous paragraph and center cursor" })
 vim.keymap.set("n", "}", "}zz", { desc = "Jump to next paragraph and center cursor" })
 

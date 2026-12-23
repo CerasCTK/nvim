@@ -11,6 +11,9 @@ local config = {
         background = "dark",
         variant = "corona",
     },
+    editor = {
+        smooth_scroll = true,
+    },
     workspace = {
         default_mode = "auto",
 
