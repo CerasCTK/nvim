@@ -1,36 +1,73 @@
+if vim.fn.executable("git") == 0 then return end
+
 local icons = require("ceras.core.icons")
 local buffer = require("ceras.core.buffer")
 local gitsigns = require("gitsigns")
+
+local MAX_FILE_LENGTH = 20000
 
 gitsigns.setup({
     signs = {
         add = { text = icons.git.gutter },
         change = { text = icons.git.gutter },
     },
-    signs_staged_enable = false,
+    -- Gitsigns needs staged hunks to unstage changes at the cursor.
+    signs_staged_enable = true,
+    signs_staged = {
+        add = { text = icons.git.gutter },
+        change = { text = icons.git.gutter },
+    },
     attach_to_untracked = true,
-    max_file_length = 20000,
+    max_file_length = MAX_FILE_LENGTH,
     preview_config = {
         border = "rounded",
     },
     on_attach = function(bufnr)
         if buffer.is_large_buffer(bufnr) then return false end
 
-        local map = function(lhs, rhs, desc)
-            vim.keymap.set("n", lhs, rhs, {
+        local map = function(mode, lhs, rhs, desc)
+            vim.keymap.set(mode, lhs, rhs, {
                 buffer = bufnr,
                 desc = desc,
             })
         end
 
-        map("]h", function()
+        local confirm_buffer = function(prompt, action)
+            return function()
+                local file = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(bufnr), ":~:.")
+                local choice = vim.fn.confirm(prompt .. "\n" .. file, "&Yes\n&No", 2)
+
+                if choice == 1 and vim.api.nvim_get_current_buf() == bufnr then
+                    action()
+                end
+            end
+        end
+
+        map("n", "]h", function()
             gitsigns.nav_hunk("next")
         end, "Next Git hunk")
 
-        map("[h", function()
+        map("n", "[h", function()
             gitsigns.nav_hunk("prev")
         end, "Previous Git hunk")
 
-        map("<leader>gp", gitsigns.preview_hunk, "Preview Git hunk")
+        map("n", "<leader>gp", gitsigns.preview_hunk, "Preview Git hunk")
+
+        map({ "o", "x" }, "ih", gitsigns.select_hunk, "Select Git hunk")
+
+        map("n", "<leader>gs", gitsigns.stage_hunk, "Stage or unstage Git hunk")
+        map("n", "<leader>gr", gitsigns.reset_hunk, "Reset unstaged Git hunk")
+
+        map("x", "<leader>gs", ":Gitsigns stage_hunk<cr>", "Stage or unstage selected lines")
+        map("x", "<leader>gr", ":Gitsigns reset_hunk<cr>", "Reset selected lines")
+
+        map("n", "<leader>gS", confirm_buffer("Stage all changes in this buffer?", gitsigns.stage_buffer), "Stage Git buffer")
+        map("n", "<leader>gR", confirm_buffer("Discard all unstaged changes in this buffer?", gitsigns.reset_buffer), "Reset unstaged buffer changes")
+
+        map("n", "<leader>gb", gitsigns.blame_line, "Blame current line")
+
+        map("n", "<leader>gd", function()
+            gitsigns.diffthis("HEAD", { vertical = true })
+        end, "Diff buffer against HEAD")
     end,
 })
