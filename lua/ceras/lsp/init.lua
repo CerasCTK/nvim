@@ -107,11 +107,23 @@ else
     }
 end
 
-keymap.setup(keymap_specs)
-
 if config.lsp.document_highlight then
-    require("ceras.lsp.references")
+    local references = require("ceras.lsp.references")
+
+    keymap_specs["]r"] = {
+        method = "textDocument/documentHighlight",
+        action = references.next,
+        desc = "Next highlighted reference",
+    }
+
+    keymap_specs["[r"] = {
+        method = "textDocument/documentHighlight",
+        action = references.previous,
+        desc = "Previous highlighted reference",
+    }
 end
+
+keymap.setup(keymap_specs)
 
 if has_nvim_012 then
     vim.lsp.codelens.enable(config.lsp.codelens)
