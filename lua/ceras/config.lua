@@ -114,6 +114,11 @@ local config = {
                 config = "noice",
             },
             {
+                src = "https://github.com/nacro90/numb.nvim",
+                version = "40548e23f3b053defdc5daa99943e05132b99cc9",
+                config = "numb",
+            },
+            {
                 src = "https://github.com/nvim-mini/mini.icons",
                 version = "v0.17.0",
                 enabled = icon_provider == "mini.icons",
