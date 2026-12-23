@@ -1,26 +1,13 @@
+local buffer = require("ceras.core.buffer")
+
 local M = {}
-
-local MAX_FILE_SIZE = 1024 * 1024
-local MAX_LINE_COUNT = 20000
-
-M.is_large_buffer = function(bufnr)
-    local lines = vim.api.nvim_buf_line_count(bufnr)
-
-    if lines > MAX_LINE_COUNT then
-        return true
-    end
-
-    local size = vim.api.nvim_buf_get_offset(bufnr, lines)
-
-    return size > MAX_FILE_SIZE
-end
 
 M.get_supported_language = function(bufnr, query_type)
     if vim.bo[bufnr].buftype ~= "" then
         return nil, "special_buffer"
     end
 
-    if M.is_large_buffer(bufnr) then return nil, "large_buffer" end
+    if buffer.is_large_buffer(bufnr) then return nil, "large_buffer" end
 
     local filetype = vim.bo[bufnr].filetype
     local lang = vim.treesitter.language.get_lang(filetype)

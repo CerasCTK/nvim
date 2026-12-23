@@ -1,5 +1,5 @@
 local icons = require("ceras.core.icons")
-local treesitter = require("ceras.core.treesitter")
+local buffer = require("ceras.core.buffer")
 local scope = require("mini.indentscope")
 
 local excluded = {
@@ -21,7 +21,7 @@ vim.api.nvim_create_autocmd({ "BufWinEnter", "FileType" }, {
 
         vim.b[buf].miniindentscope_disable = bo.buftype ~= ""
             or vim.tbl_contains(excluded, bo.filetype)
-            or treesitter.is_large_buffer(buf)
+            or buffer.is_large_buffer(buf)
     end,
 })
 

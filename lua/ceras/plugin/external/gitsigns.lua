@@ -1,5 +1,5 @@
 local icons = require("ceras.core.icons")
-local treesitter = require("ceras.core.treesitter")
+local buffer = require("ceras.core.buffer")
 local gitsigns = require("gitsigns")
 
 gitsigns.setup({
@@ -14,7 +14,7 @@ gitsigns.setup({
         border = "rounded",
     },
     on_attach = function(bufnr)
-        if treesitter.is_large_buffer(bufnr) then return false end
+        if buffer.is_large_buffer(bufnr) then return false end
 
         local map = function(lhs, rhs, desc)
             vim.keymap.set("n", lhs, rhs, {
