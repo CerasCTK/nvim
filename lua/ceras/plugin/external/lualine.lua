@@ -6,6 +6,18 @@ local wide = function(width)
     end
 end
 
+local git_diff = function()
+    local stats = vim.b.gitsigns_status_dict
+
+    if not stats then return end
+
+    return {
+        added = stats.added,
+        modified = stats.changed,
+        removed = stats.removed,
+    }
+end
+
 local theme = function()
     if vim.g.colors_name ~= "celour" then return "auto" end
 
@@ -72,6 +84,16 @@ require("lualine").setup({
                 "branch",
                 icon = icons.git.branch,
                 cond = wide(80),
+            },
+            {
+                "diff",
+                source = git_diff,
+                symbols = {
+                    added = icons.git.added .. " ",
+                    modified = icons.git.changed .. " ",
+                    removed = icons.git.removed .. " ",
+                },
+                cond = wide(120),
             },
             {
                 "filetype",
