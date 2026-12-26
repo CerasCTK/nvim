@@ -137,6 +137,7 @@ require("neo-tree").setup({
     },
 
     filesystem = {
+        find_by_full_path_words = true,
         window = {
             mappings = {
                 ["L"] = "focus_preview",
