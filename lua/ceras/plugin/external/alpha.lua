@@ -139,6 +139,8 @@ local show_dashboard = function()
     vim.api.nvim_create_autocmd("User", {
         pattern = "AlphaReady",
         callback = function()
+            vim.b.miniindentscope_disable = true
+
             vim.wo.scrolloff, vim.wo.sidescrolloff = 0, 0
             for _, key in ipairs({
                 "h", "l", "<Left>", "<Right>", "<ScrollWheelUp>", "<ScrollWheelDown>", "<ScrollWheelLeft>",

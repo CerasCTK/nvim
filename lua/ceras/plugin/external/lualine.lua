@@ -64,7 +64,10 @@ require("lualine").setup({
         component_separators = "",
         disabled_filetypes = {
             statusline = {
+                "alpha",
                 "neo-tree-popup",
+                "TelescopePrompt",
+                "TelescopeResults",
                 "checkhealth",
                 "qf",
             },

@@ -1,4 +1,7 @@
-require("window-picker").setup({
+---@module "window-picker.init"
+local picker = require("window-picker")
+
+picker.setup({
     hint = "floating-big-letter",
     show_prompt = false,
 
@@ -14,7 +17,12 @@ require("window-picker").setup({
                 "notify",
                 "qf",
             },
-            buftype = { "terminal" },
+            buftype = {
+                "nofile",
+                "prompt",
+                "terminal",
+                "quickfix",
+            },
         },
     },
 
