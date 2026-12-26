@@ -10,12 +10,19 @@ gitsigns.setup({
     signs = {
         add = { text = icons.git.gutter },
         change = { text = icons.git.gutter },
+        delete = { text = icons.git.gutter },
+        topdelete = { text = icons.git.gutter },
+        changedelete = { text = icons.git.gutter },
+        untracked = { text = icons.git.gutter },
     },
     -- Gitsigns needs staged hunks to unstage changes at the cursor.
     signs_staged_enable = true,
     signs_staged = {
         add = { text = icons.git.gutter },
         change = { text = icons.git.gutter },
+        delete = { text = icons.git.gutter },
+        topdelete = { text = icons.git.gutter },
+        changedelete = { text = icons.git.gutter },
     },
     attach_to_untracked = true,
     max_file_length = MAX_FILE_LENGTH,
