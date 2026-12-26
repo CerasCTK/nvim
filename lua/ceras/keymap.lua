@@ -1,4 +1,5 @@
 local scroll = require("ceras.core.scroll")
+local fold = require("ceras.core.fold")
 
 vim.g.mapleader = " "
 
@@ -230,9 +231,13 @@ vim.keymap.set("i", ";", ";<c-g>u", { desc = "Add undo breakpoint at semicolon" 
 
 vim.keymap.set("n", "<leader>tw", "<cmd>set wrap!<cr>", { desc = "Toggle wrap" })
 
-vim.keymap.set("n", "zv", "zMzvzz", { desc = "Focus current fold and close all others" })
-vim.keymap.set("n", "zj", "zcjzOzz", { desc = "Close current fold and move to next fold" })
-vim.keymap.set("n", "zk", "zckzOzz", { desc = "Close current fold and move to previous fold" })
+vim.keymap.set("n", "zv", function()
+    if vim.fn.foldlevel(".") == 0 then return end
+
+    vim.cmd("normal! zMzvzz")
+end, { desc = "Focus current fold and close all others" })
+vim.keymap.set("n", "zj", fold.move("zj"), { desc = "Focus next fold at the same level" })
+vim.keymap.set("n", "zk", fold.move("zk"), { desc = "Focus previous fold at the same level" })
 
 vim.keymap.set("n", "<leader>i", vim.show_pos, { desc = "Show syntax highlight under cursor" })
 
