@@ -265,3 +265,5 @@ vim.keymap.set(
 )
 
 vim.keymap.set("n", "<leader>pw", require("ceras.core.workspace").select_mode, { desc = "Select workspace mode" })
+
+vim.keymap.set("n", "<leader>v", "`[v`]", { desc = "Select last changed text" })
