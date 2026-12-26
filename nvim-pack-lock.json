@@ -1,5 +1,10 @@
 {
   "plugins": {
+    "alpha-nvim": {
+      "rev": "764cb9e230ac64c22074085a89dfc2b59ef42ea0",
+      "src": "https://github.com/goolord/alpha-nvim",
+      "version": "'764cb9e230ac64c22074085a89dfc2b59ef42ea0'"
+    },
     "blink.cmp": {
       "rev": "e0d51adba95174760e2e1454fe39543d96194118",
       "src": "https://github.com/saghen/blink.cmp",
@@ -109,6 +114,11 @@
       "rev": "887b8a03ea3804628505c9002fd07bd06a3db2e0",
       "src": "https://github.com/luukvbaal/statuscol.nvim",
       "version": "'887b8a03ea3804628505c9002fd07bd06a3db2e0'"
+    },
+    "telescope.nvim": {
+      "rev": "5255aa27c422de944791318024167ad5d40aad20",
+      "src": "https://github.com/nvim-telescope/telescope.nvim",
+      "version": "'v0.2.2'"
     }
   }
 }

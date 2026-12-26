@@ -172,6 +172,16 @@ local config = {
                 version = "v4.9.1",
                 config = "bufferline",
             },
+            {
+                src = "https://github.com/nvim-telescope/telescope.nvim",
+                version = "v0.2.2",
+                config = "telescope",
+            },
+            {
+                src = "https://github.com/goolord/alpha-nvim",
+                version = "764cb9e230ac64c22074085a89dfc2b59ef42ea0",
+                config = "alpha",
+            },
         },
     },
     experimental = {

@@ -36,4 +36,12 @@ return {
     progress = {
         done = "",
     },
+    dashboard = {
+        new = "",
+        files = "",
+        grep = "",
+        recent = "",
+        session = "",
+        quit = "",
+    },
 }
