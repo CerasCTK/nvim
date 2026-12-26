@@ -3,6 +3,7 @@ local compat = require("ceras.environment.compat")
 local lsp = require("ceras.core.lsp")
 
 local DELAY_MS = 150
+local WORD_SEARCH_TIMEOUT_MS = 15
 local MIN_WORD_LENGTH = 2
 local MIN_REFERENCE_COUNT = 2
 local MATCH_PRIORITY = -1
@@ -36,6 +37,19 @@ local clear = function()
     highlighted_buf = nil
 end
 
+local has_other_match = function(pattern, word)
+    -- Search without moving the cursor, wrapping once if needed.
+    local match_row, match_col = unpack(vim.fn.searchpos(pattern, "nw", 0, WORD_SEARCH_TIMEOUT_MS))
+
+    if match_row == 0 then return false end
+    if match_row ~= vim.fn.line(".") then return true end
+
+    -- A wrapped search can return the word under the cursor.
+    local cursor_col = vim.fn.col(".")
+
+    return cursor_col < match_col or cursor_col >= match_col + #word
+end
+
 local highlight = function(buf, win, request_generation)
     if request_generation ~= generation or vim.fn.mode() ~= "n" then return end
     if vim.api.nvim_get_current_buf() ~= buf or vim.api.nvim_get_current_win() ~= win then return end
@@ -54,8 +68,10 @@ local highlight = function(buf, win, request_generation)
         -- Literal matches are window-local and use a separate highlight.
         local pattern = [[\C\V\<]] .. vim.fn.escape(word, "\\") .. [[\>]]
 
+        if not has_other_match(pattern, word) then return end
+
         word_match_win = win
-        word_match_id = vim.fn.matchadd("Underlined", pattern, MATCH_PRIORITY)
+        word_match_id = vim.fn.matchadd("CelourWordMatch", pattern, MATCH_PRIORITY)
         return
     end
 
