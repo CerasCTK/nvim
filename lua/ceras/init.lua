@@ -24,7 +24,6 @@ then
 end
 
 require("ceras.option")
-require("ceras.color")
 require("ceras.keymap")
 require("ceras.autocmd")
 require("ceras.diagnostic")

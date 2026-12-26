@@ -3,15 +3,16 @@ local config = require("ceras.config")
 require("ceras.plugin.builtin")
 
 local mode = config.plugin.mode
+local color = config.color
+
+if color.background then
+    vim.o.background = color.background
+end
 
 if mode ~= "native" and mode ~= "offline" and mode ~= "online" then
     vim.notify("Invalid plugin mode: " .. tostring(mode) .. ". Falling back to native.", vim.log.levels.WARN, { title = "Plugins" })
-    return
+    mode = "native"
 end
-
-if mode == "native" then return end
-
-local manager = require("ceras.plugin.manager")
 
 local normalize_plugin = function(plugin)
     local spec = type(plugin) == "string" and { name = plugin } or vim.deepcopy(plugin)
@@ -34,7 +35,11 @@ local normalize_plugin = function(plugin)
     return spec
 end
 
-local load_plugin = function(spec)
+local load_plugin = function(plugin)
+    local spec = normalize_plugin(plugin)
+    if not spec then return end
+
+    local manager = require("ceras.plugin.manager")
     local ok, err = manager.load(spec, mode)
 
     if not ok then
@@ -42,7 +47,7 @@ local load_plugin = function(spec)
         return
     end
 
-    if not spec.config then return end
+    if not spec.config then return true end
 
     local module = "ceras.plugin.external." .. spec.config
     local is_configured, config_err = pcall(require, module)
@@ -50,22 +55,29 @@ local load_plugin = function(spec)
     if not is_configured then
         vim.notify(tostring(config_err), vim.log.levels.WARN)
     end
+
+    return is_configured
 end
 
-local plugins = {}
-
+-- Apply the selected theme before external plugins read its highlights.
+local scheme = color.scheme
 for _, plugin in ipairs(config.plugin.external) do
-    local spec = normalize_plugin(plugin)
-
-    if spec then
-        table.insert(plugins, spec)
+    if type(plugin) == "table" and plugin.colorscheme == scheme then
+        if mode == "native" or not load_plugin(plugin) then scheme = "default" end
+        break
     end
 end
 
-if mode == "online" then
-    manager.setup(plugins)
+local ok, err = pcall(vim.cmd.colorscheme, scheme)
+if not ok then
+    vim.notify(tostring(err), vim.log.levels.WARN)
+    vim.cmd.colorscheme("default")
 end
 
-for _, spec in ipairs(plugins) do
-    load_plugin(spec)
+if mode == "native" then return end
+
+for _, plugin in ipairs(config.plugin.external) do
+    if type(plugin) == "string" or not plugin.colorscheme then
+        load_plugin(plugin)
+    end
 end

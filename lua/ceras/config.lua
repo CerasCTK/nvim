@@ -55,6 +55,12 @@ local config = {
         mode = "online",
         external = {
             {
+                src = "https://github.com/CerasCTK/celour.nvim",
+                version = "main",
+                colorscheme = "celour",
+                config = "celour",
+            },
+            {
                 src = "https://github.com/rcarriga/nvim-notify",
                 version = "master",
                 config = "notify",

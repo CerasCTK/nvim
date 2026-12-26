@@ -7,7 +7,7 @@
 
 return {
     color = {
-        -- Colorscheme name available on the runtime path.
+        -- Use a built-in scheme or a plugin's colorscheme field in plugin.external.
         -- scheme = "celour",
         -- background = "dark", -- dark or light
         -- Celour variants: corona, ocean, iris, moss, camellia, polaris.

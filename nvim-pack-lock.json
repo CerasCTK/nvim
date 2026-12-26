@@ -15,6 +15,11 @@
       "src": "https://github.com/akinsho/bufferline.nvim",
       "version": "'v4.9.1'"
     },
+    "celour.nvim": {
+      "rev": "85fb5733e30b8b1e6c3b6a16bf6cd6ab20c251ff",
+      "src": "https://github.com/CerasCTK/celour.nvim",
+      "version": "'main'"
+    },
     "dropbar.nvim": {
       "rev": "11df183526125bfd723ec8531c8dca908d898952",
       "src": "https://github.com/Bekaboo/dropbar.nvim",

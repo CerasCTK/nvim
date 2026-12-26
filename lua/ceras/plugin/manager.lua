@@ -6,11 +6,9 @@ local manager_path = vim.fs.joinpath(package_path, "pack", "ceras", "opt", "mini
 
 local deps
 
-local setup_deps = function(install)
+local setup_deps = function()
     local ok, result = pcall(function()
         if vim.fn.isdirectory(manager_path) == 0 then
-            if not install then return end
-
             if vim.fn.executable("git") ~= 1 then
                 error("Git is required to install mini.deps")
             end
@@ -68,20 +66,11 @@ local get_pack_spec = function(spec)
     }
 end
 
-M.setup = function(plugins)
-    if vim.pack then return end
-
-    for _, spec in ipairs(plugins) do
-        if spec.src then
-            deps = setup_deps(true)
-            return
-        end
+M.load = function(spec, mode)
+    if mode == "online" and spec.src and not vim.pack and deps == nil then
+        deps = setup_deps() or false
     end
 
-    deps = setup_deps(false)
-end
-
-M.load = function(spec, mode)
     if mode == "online" and spec.src and (vim.pack or deps) then
         local is_ok, result = pcall(function()
             if vim.pack then
