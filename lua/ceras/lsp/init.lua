@@ -110,17 +110,9 @@ end
 if config.lsp.document_highlight then
     local references = require("ceras.lsp.references")
 
-    keymap_specs["]r"] = {
-        method = "textDocument/documentHighlight",
-        action = references.next,
-        desc = "Next highlighted reference",
-    }
-
-    keymap_specs["[r"] = {
-        method = "textDocument/documentHighlight",
-        action = references.previous,
-        desc = "Previous highlighted reference",
-    }
+    -- Word matches are available even before an LSP client attaches.
+    vim.keymap.set("n", "]r", references.next, { desc = "Next highlighted reference or word" })
+    vim.keymap.set("n", "[r", references.previous, { desc = "Previous highlighted reference or word" })
 end
 
 keymap.setup(keymap_specs)

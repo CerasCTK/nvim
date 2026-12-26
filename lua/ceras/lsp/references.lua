@@ -33,7 +33,7 @@ set_word_highlight()
 
 -- Ignore pending timers and LSP replies after the cursor moves.
 local generation = 0
-local highlighted_buf, word_match_id, word_match_win
+local highlighted_buf, word_match_id, word_match_win, word_pattern
 local jump_target
 
 local clear = function()
@@ -46,6 +46,7 @@ local clear = function()
     end
 
     word_match_id = nil
+    word_pattern = nil
 
     if highlighted_buf and vim.api.nvim_buf_is_loaded(highlighted_buf) then
         vim.lsp.util.buf_clear_references(highlighted_buf)
@@ -87,6 +88,7 @@ local highlight = function(buf, win, request_generation)
 
         if not has_other_match(pattern, word) then return end
 
+        word_pattern = pattern
         word_match_win = win
         word_match_id = vim.fn.matchadd(WORD_HIGHLIGHT, pattern, MATCH_PRIORITY)
         return
@@ -167,8 +169,36 @@ local contains_cursor = function(mark, cursor_row, cursor_col)
     return true
 end
 
+local jump_word = function(pattern, offset)
+    local flags = offset > 0 and "w" or "bw"
+    vim.cmd("normal! m'")
+
+    -- Start at the first byte so a backward search skips the current word.
+    if offset < 0 then
+        vim.fn.search(pattern, "bcW", vim.fn.line("."), WORD_SEARCH_TIMEOUT_MS)
+    end
+
+    for _ = 1, math.abs(offset) do
+        if vim.fn.search(pattern, flags, 0, WORD_SEARCH_TIMEOUT_MS) == 0 then break end
+    end
+
+    jump_target = vim.api.nvim_win_get_cursor(0)
+    vim.cmd("normal! zv")
+end
+
 local jump = function(offset)
-    if highlighted_buf ~= vim.api.nvim_get_current_buf() then return end
+    if word_pattern and word_match_win == vim.api.nvim_get_current_win() then
+        return jump_word(word_pattern, offset)
+    end
+
+    if highlighted_buf ~= vim.api.nvim_get_current_buf() then
+        -- Preserve native rare-word motions only when spell checking is enabled.
+        if vim.wo.spell then
+            local keys = offset > 0 and "]r" or "[r"
+            vim.cmd.normal({ args = { math.abs(offset) .. keys }, bang = true })
+        end
+        return
+    end
 
     local namespace_id = vim.api.nvim_get_namespaces()[REFERENCE_NAMESPACE]
     if not namespace_id then return end
