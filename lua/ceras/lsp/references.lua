@@ -9,10 +9,27 @@ local MIN_REFERENCE_COUNT = 2
 local MATCH_PRIORITY = -1
 local METHOD = "textDocument/documentHighlight"
 
+local WORD_HIGHLIGHT = "CerasWordMatch"
+
 local REFERENCE_NAMESPACE = compat.has("0.11") and "nvim.lsp.references" or "vim_lsp_references"
 
 local group = vim.api.nvim_create_augroup("CerasReferences", { clear = true })
 local timer = assert(vim.uv.new_timer())
+
+local set_word_highlight = function()
+    vim.api.nvim_set_hl(0, WORD_HIGHLIGHT, {
+        default = true,
+        link = "Visual",
+    })
+end
+
+vim.api.nvim_create_autocmd("ColorScheme", {
+    group = group,
+    desc = "Restore the default word highlight after colorscheme changes",
+    callback = set_word_highlight,
+})
+
+set_word_highlight()
 
 -- Ignore pending timers and LSP replies after the cursor moves.
 local generation = 0
@@ -71,7 +88,7 @@ local highlight = function(buf, win, request_generation)
         if not has_other_match(pattern, word) then return end
 
         word_match_win = win
-        word_match_id = vim.fn.matchadd("CelourWordMatch", pattern, MATCH_PRIORITY)
+        word_match_id = vim.fn.matchadd(WORD_HIGHLIGHT, pattern, MATCH_PRIORITY)
         return
     end
 
