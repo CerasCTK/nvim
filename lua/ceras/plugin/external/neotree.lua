@@ -40,6 +40,16 @@ local open_with_system = function(state)
 end
 
 local open_filtered_file = function(state)
+    -- Enter can arrive while the tree still shows the previous search.
+    local root = state.tree:get_node(state.path)
+
+    if state.search_pattern and (not root or root.search_pattern ~= state.search_pattern) then
+        vim.b.ceras_filter_tick = vim.b.changedtick
+        return
+    end
+
+    vim.b.ceras_filter_tick = nil
+
     local node = state.tree:get_node()
 
     if not state.search_pattern or not node or node.type ~= "file" then
@@ -101,6 +111,20 @@ require("neo-tree").setup({
     },
 
     event_handlers = {
+        {
+            event = "after_render",
+            handler = function(state)
+                if state.name ~= "filesystem" or not vim.b.ceras_filter_tick then return end
+
+                -- Let Neo-tree select the first match, then retry only in the unchanged prompt.
+                local prompt = vim.api.nvim_get_current_buf()
+
+                vim.schedule(function()
+                    if vim.api.nvim_get_current_buf() ~= prompt then return end
+                    if vim.b.ceras_filter_tick == vim.b.changedtick then open_filtered_file(state) end
+                end)
+            end,
+        },
         {
             event = "file_opened",
             handler = function()
