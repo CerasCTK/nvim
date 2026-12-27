@@ -12,6 +12,65 @@ local file_command = function()
     end
 end
 
+local function show_lsp_results(list)
+    local items = list.items
+    if #items == 0 then return end
+
+    local encoding = "utf-8"
+
+    -- Neovim 0.10 keeps symbol columns in the server's encoding.
+    if items[1].kind and not require("ceras.environment.compat").has("0.11") then
+        local client = vim.lsp.get_client_by_id(list.context.client_id)
+        if client then encoding = client.offset_encoding end
+    end
+
+    local function jump(item)
+        local position = {
+            line = item.lnum - 1,
+            character = item.col - 1,
+        }
+
+        vim.lsp.util.show_document({
+            uri = vim.uri_from_fname(item.filename),
+            range = { start = position, ["end"] = position },
+        }, encoding, { focus = true })
+    end
+
+    if #items == 1 then return jump(items[1]) end
+
+    local config = require("telescope.config").values
+    local opts = {}
+
+    require("telescope.pickers").new(opts, {
+        prompt_title = list.title,
+        finder = require("telescope.finders").new_table({
+            results = items,
+            entry_maker = require("telescope.make_entry").gen_from_quickfix(opts),
+        }),
+        previewer = config.qflist_previewer(opts),
+        sorter = config.generic_sorter(opts),
+        attach_mappings = function(prompt)
+            -- Telescope v0.2.2 passes one-based list columns directly to the cursor API.
+            local select_action = require("telescope.actions.set").select --[[@as {replace: fun(self: table, fn: function)}]]
+
+            select_action:replace(function(_, mode)
+                local entry = require("telescope.actions.state").get_selected_entry()
+                if not entry then return end
+
+                require("telescope.actions").close(prompt)
+
+                if mode == "horizontal" then vim.cmd.split() end
+                if mode == "vertical" then vim.cmd.vsplit() end
+                if mode == "tab" then vim.cmd("tab split") end
+
+                jump(entry.value)
+            end)
+
+            return true
+        end,
+    }):find()
+end
+
 M.open = function(name)
     local ok, builtin = pcall(require, "telescope.builtin")
     if not ok then
@@ -65,6 +124,23 @@ M.open = function(name)
     end
 
     builtin[name]()
+end
+
+M.lsp = function(action)
+    return function()
+        if not package.loaded["ceras.plugin.external.telescope"] then
+            return action()
+        end
+
+        local opts = { on_list = show_lsp_results }
+
+        -- These methods take a context or query before the list options.
+        if action == vim.lsp.buf.references or action == vim.lsp.buf.workspace_symbol then
+            return action(nil, opts)
+        end
+
+        return action(opts)
+    end
 end
 
 return M

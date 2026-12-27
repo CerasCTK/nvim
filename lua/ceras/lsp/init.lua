@@ -2,6 +2,7 @@ local compat = require("ceras.environment.compat")
 local config = require("ceras.config")
 local lsp = require("ceras.core.lsp")
 local keymap = require("ceras.lsp.keymap")
+local pick_lsp = require("ceras.core.picker").lsp
 
 local has_nvim_011 = compat.has("0.11")
 local has_nvim_012 = compat.has("0.12")
@@ -19,27 +20,27 @@ local keymap_specs = {
     },
     ["<leader>ld"] = {
         method = "textDocument/definition",
-        action = vim.lsp.buf.definition,
+        action = pick_lsp(vim.lsp.buf.definition),
         desc = "Go to definition",
     },
     ["<leader>lD"] = {
         method = "textDocument/declaration",
-        action = vim.lsp.buf.declaration,
+        action = pick_lsp(vim.lsp.buf.declaration),
         desc = "Go to declaration",
     },
     ["<leader>li"] = {
         method = "textDocument/implementation",
-        action = vim.lsp.buf.implementation,
+        action = pick_lsp(vim.lsp.buf.implementation),
         desc = "Go to implementation",
     },
     ["<leader>lt"] = {
         method = "textDocument/typeDefinition",
-        action = vim.lsp.buf.type_definition,
+        action = pick_lsp(vim.lsp.buf.type_definition),
         desc = "Go to type definition",
     },
     ["<leader>lr"] = {
         method = "textDocument/references",
-        action = vim.lsp.buf.references,
+        action = pick_lsp(vim.lsp.buf.references),
         desc = "Find symbol references",
     },
     ["<leader>ln"] = {
@@ -55,12 +56,12 @@ local keymap_specs = {
     },
     ["<leader>lo"] = {
         method = "textDocument/documentSymbol",
-        action = vim.lsp.buf.document_symbol,
+        action = pick_lsp(vim.lsp.buf.document_symbol),
         desc = "List document symbols",
     },
     ["<leader>lw"] = {
         method = "workspace/symbol",
-        action = vim.lsp.buf.workspace_symbol,
+        action = pick_lsp(vim.lsp.buf.workspace_symbol),
         desc = "Search workspace symbols",
     },
     ["<leader>th"] = {
