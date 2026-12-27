@@ -54,6 +54,7 @@ local config = {
         -- Supported modes: native, offline, online.
         mode = "online",
         external = {
+            -- Theme and startup notifications
             {
                 src = "https://github.com/CerasCTK/celour.nvim",
                 version = "main",
@@ -65,6 +66,30 @@ local config = {
                 version = "master",
                 config = "notify",
             },
+
+            -- Shared dependencies and icon providers
+            {
+                src = "https://github.com/nvim-lua/plenary.nvim",
+                version = "master",
+            },
+            {
+                src = "https://github.com/Muniftanjim/nui.nvim",
+                version = "main",
+                config = "nui",
+            },
+            {
+                src = "https://github.com/nvim-mini/mini.icons",
+                version = "v0.17.0",
+                enabled = icon_provider == "mini.icons",
+                config = "mini-icons",
+            },
+            {
+                src = "https://github.com/nvim-tree/nvim-web-devicons",
+                version = "master",
+                enabled = icon_provider == "nvim-web-devicons",
+            },
+
+            -- Tree-sitter
             {
                 src = "https://github.com/nvim-treesitter/nvim-treesitter",
                 version = "main",
@@ -82,6 +107,8 @@ local config = {
                 version = "master",
                 config = "treesitter-context",
             },
+
+            -- Indentation
             {
                 src = "https://github.com/lukas-reineke/indent-blankline.nvim",
                 version = "v3.11.1",
@@ -92,6 +119,8 @@ local config = {
                 version = "v0.19.0",
                 config = "mini-indentscope",
             },
+
+            -- Snippets, completion and pairs
             {
                 src = "https://github.com/rafamadriz/friendly-snippets",
                 version = "main",
@@ -106,15 +135,8 @@ local config = {
                 version = "master",
                 config = "autopairs",
             },
-            {
-                src = "https://github.com/nvim-lua/plenary.nvim",
-                version = "master",
-            },
-            {
-                src = "https://github.com/Muniftanjim/nui.nvim",
-                version = "main",
-                config = "nui",
-            },
+
+            -- Command line and messages
             {
                 src = "https://github.com/folke/noice.nvim",
                 version = "7bfd942445fb63089b59f97ca487d605e715f155",
@@ -125,17 +147,8 @@ local config = {
                 version = "40548e23f3b053defdc5daa99943e05132b99cc9",
                 config = "numb",
             },
-            {
-                src = "https://github.com/nvim-mini/mini.icons",
-                version = "v0.17.0",
-                enabled = icon_provider == "mini.icons",
-                config = "mini-icons",
-            },
-            {
-                src = "https://github.com/nvim-tree/nvim-web-devicons",
-                version = "master",
-                enabled = icon_provider == "nvim-web-devicons",
-            },
+
+            -- File and window navigation
             {
                 src = "https://github.com/s1n7ax/nvim-window-picker",
                 version = "main",
@@ -146,6 +159,8 @@ local config = {
                 version = "v3.x",
                 config = "neotree",
             },
+
+            -- Winbar
             {
                 src = "https://github.com/Bekaboo/dropbar.nvim",
                 version = "v14.3.1",
@@ -158,6 +173,8 @@ local config = {
                 enabled = not use_dropbar,
                 config = "navic",
             },
+
+            -- Git signs, status column and status lines
             {
                 src = "https://github.com/lewis6991/gitsigns.nvim",
                 version = "v1.0.2",
@@ -178,6 +195,8 @@ local config = {
                 version = "v4.9.1",
                 config = "bufferline",
             },
+
+            -- Search and dashboard
             {
                 src = "https://github.com/nvim-telescope/telescope.nvim",
                 version = "v0.2.2",
