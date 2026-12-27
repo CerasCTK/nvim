@@ -21,6 +21,9 @@ notify.setup({
     end,
 })
 
+-- Route startup messages to nvim-notify before Noice takes over on VimEnter.
+vim.notify = notify
+
 vim.keymap.set("n", "<leader>nd", function()
     notify.dismiss({ silent = true, pending = true })
 end, { desc = "Dismiss notifications" })
