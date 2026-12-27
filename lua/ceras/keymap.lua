@@ -267,3 +267,9 @@ vim.keymap.set(
 vim.keymap.set("n", "<leader>pw", require("ceras.core.workspace").select_mode, { desc = "Select workspace mode" })
 
 vim.keymap.set("n", "<leader>v", "`[v`]", { desc = "Select last changed text" })
+
+vim.keymap.set("n", "&", function()
+    if not vim.bo.modifiable then return end
+
+    vim.cmd("&&")
+end, { desc = "Repeat the last subtitution on only modifiable buftype" })
