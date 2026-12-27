@@ -50,6 +50,18 @@ vim.keymap.set("n", "<leader>nd", function()
     notify.dismiss({ silent = true, pending = true })
 end, { desc = "Dismiss notifications" })
 
-vim.keymap.set("n", "<leader>nh", "<cmd>Notifications<cr>", {
-    desc = "Show notification history",
-})
+vim.keymap.set("n", "<leader>nh", function()
+    for _, entry in ipairs(notify.history()) do
+        local title = entry.title[1]
+        vim.api.nvim_echo({
+            { vim.fn.strftime("%FT%T", entry.time), "NotifyLogTime" },
+            { " ", "MsgArea" },
+            { title, "NotifyLogTitle" },
+            { title ~= "" and " " or "", "MsgArea" },
+            -- Wide Nerd Font icons can extend into the following space.
+            { entry.icon .. " " .. entry.level, "Notify" .. entry.level .. "Title" },
+            { " ", "MsgArea" },
+            { table.concat(entry.message, "\n"), "MsgArea" },
+        }, false, {})
+    end
+end, { desc = "Show notification history" })
