@@ -1,15 +1,17 @@
 local notify = require("notify") --[[@as notify]]
 local icons = require("ceras.core.icons")
 
-local stages = require("notify.stages.fade")("top_down")
+local stages = require("notify.stages.fade_in_slide_out")("top_down")
 local closing = {}
 
--- Skip any remaining fade-in and wait, preserving the built-in fade-out.
-for index = 2, #stages - 1 do
+-- Keep vertical stacking, but fade out without shrinking the window.
+for index = 2, #stages do
     local stage = stages[index]
-    stages[index] = function(_, win)
-        if closing[win] then return {} end
-        return stage()
+    stages[index] = function(state, win)
+        if closing[win] and index < #stages then return {} end
+        local goals = stage(state, win)
+        goals.width = nil
+        return goals
     end
 end
 
