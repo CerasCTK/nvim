@@ -136,6 +136,21 @@ require("neo-tree").setup({
             end,
         },
         {
+            event = "neo_tree_popup_buffer_enter",
+            handler = function() vim.w.popup_last_buf = vim.fn.bufnr("$") end,
+        },
+        {
+            event = "neo_tree_popup_buffer_leave",
+            handler = function()
+                local last = vim.w.popup_last_buf
+                if not last or vim.api.nvim_get_current_buf() <= last then return end
+                if vim.bo.buftype ~= "" or vim.bo.modified or vim.api.nvim_buf_get_name(0) ~= "" then return end
+
+                -- NUI wipes the prompt before closing its window.
+                vim.bo.bufhidden = "wipe"
+            end,
+        },
+        {
             event = "neo_tree_popup_input_ready",
             handler = function(args)
                 local opts = { buffer = args.bufnr }
