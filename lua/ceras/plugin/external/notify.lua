@@ -1,8 +1,21 @@
-local notify = require("notify")
+local notify = require("notify") --[[@as notify]]
 local icons = require("ceras.core.icons")
 
+local stages = require("notify.stages.fade")("top_down")
+local closing = {}
+
+-- Skip any remaining fade-in and wait, preserving the built-in fade-out.
+for index = 2, #stages - 1 do
+    local stage = stages[index]
+    stages[index] = function(_, win)
+        if closing[win] then return {} end
+        return stage()
+    end
+end
+
 notify.setup({
-    stages = "fade",
+    stages = stages,
+    merge_duplicates = true,
     timeout = 2500,
     minimum_width = 32,
     max_width = function()
@@ -18,6 +31,15 @@ notify.setup({
     },
     on_open = function(win)
         vim.api.nvim_win_set_config(win, { zindex = 100 })
+
+        vim.keymap.set("n", "q", function()
+            -- nvim-notify pauses animation transitions while focused.
+            vim.cmd.wincmd("p")
+            closing[win] = true
+        end, { buffer = vim.api.nvim_win_get_buf(win), desc = "Dismiss notification" })
+    end,
+    on_close = function(win)
+        closing[win] = nil
     end,
 })
 
