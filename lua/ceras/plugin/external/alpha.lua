@@ -33,21 +33,6 @@ local restore_session = function()
     end)
 end
 
-local pick = function(name)
-    local ok, builtin = pcall(require, "telescope.builtin")
-    if not ok then
-        vim.notify(tostring(builtin), vim.log.levels.WARN, { title = "Telescope" })
-        return
-    end
-
-    if name == "live_grep" and vim.fn.executable("rg") == 0 then
-        vim.notify("Find text requires ripgrep (rg)", vim.log.levels.WARN)
-        return
-    end
-
-    builtin[name]()
-end
-
 local button = function(width, key, icon, label, compact, action)
     local icon_group = vim.fn.hlexists("AlphaIcon") == 1 and "AlphaIcon" or "AlphaShortcut"
     local text = "  " .. icon .. "  " .. label
@@ -94,6 +79,7 @@ local show_dashboard = function()
     end
 
     local alpha = require("alpha")
+    local pick = require("ceras.core.picker").open
     local icons = require("ceras.core.icons").dashboard
 
     local actions = {

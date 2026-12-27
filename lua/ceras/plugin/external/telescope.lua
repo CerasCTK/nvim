@@ -15,3 +15,22 @@ require("telescope").setup({
         preview = { filesize_limit = PREVIEW_LIMIT_MIB },
     },
 })
+
+local pick = require("ceras.core.picker").open
+
+local map = function(key, name, desc)
+    vim.keymap.set("n", "<leader>" .. key, function()
+        pick(name)
+    end, { desc = desc })
+end
+
+map("ff", "find_files", "Find workspace files")
+map("fF", "all_files", "Find workspace files including ignored files")
+map("fg", "live_grep", "Search workspace text")
+map("fw", "grep_string", "Find word under cursor in workspace")
+map("fb", "buffers", "Find open buffers")
+map("fr", "oldfiles", "Find recent files")
+map("fh", "help_tags", "Find help tags")
+map("fd", "diagnostics", "Find diagnostics in open buffers")
+map("fk", "keymaps", "Find keymaps")
+map("/", "current_buffer_fuzzy_find", "Search current buffer")
