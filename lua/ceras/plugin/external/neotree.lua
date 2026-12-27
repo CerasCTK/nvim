@@ -39,6 +39,27 @@ local open_with_system = function(state)
     end
 end
 
+local open_filtered_file = function(state)
+    local node = state.tree:get_node()
+
+    if not state.search_pattern or not node or node.type ~= "file" then
+        return vim.api.nvim_feedkeys(vim.keycode("<CR>"), "n", false)
+    end
+
+    vim.cmd.stopinsert()
+
+    -- Register the selected file before NUI destroys the prompt buffer.
+    local bufnr = vim.fn.bufadd(node.path)
+    vim.bo[bufnr].buflisted = true
+
+    vim.api.nvim_set_current_win(state.winid)
+
+    -- Open the selected file without refreshing the tree.
+    vim.schedule(function()
+        require("neo-tree.sources.filesystem").reset_search(state, false, true)
+    end)
+end
+
 require("neo-tree").setup({
     auto_clean_after_session_restore = true,
     close_if_last_window = true,
@@ -83,8 +104,12 @@ require("neo-tree").setup({
         {
             event = "file_opened",
             handler = function()
+                local cursor = vim.api.nvim_win_get_cursor(0)
+
                 command.execute({ action = "close" })
-            end
+
+                vim.api.nvim_win_set_cursor(0, cursor)
+            end,
         },
         {
             event = "neo_tree_popup_input_ready",
@@ -138,7 +163,17 @@ require("neo-tree").setup({
 
     filesystem = {
         find_by_full_path_words = true,
+
         window = {
+            fuzzy_finder_mappings = {
+                ["<CR>"] = open_filtered_file,
+                {
+                    n = {
+                        ["<CR>"] = open_filtered_file,
+                    },
+                },
+            },
+
             mappings = {
                 ["L"] = "focus_preview",
                 ["F"] = "clear_filter",
