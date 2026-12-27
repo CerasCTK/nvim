@@ -1,12 +1,10 @@
 local platform = require("ceras.environment.platform")
 
-if platform.is_windows
-    and vim.env.CC == nil
-    and vim.fn.executable("cl.exe") ~= 1
-then
-    if vim.fn.executable("gcc") == 1 then
-        vim.env.CC = "gcc"
-    elseif vim.fn.executable("clang") == 1 then
-        vim.env.CC = "clang"
-    end
+if not platform.is_windows or vim.env.CC ~= nil then return end
+
+local cc = require("ceras.environment.compiler").cc()
+
+-- Leave MSVC detection to the Tree-sitter CLI.
+if cc and cc ~= "cl.exe" then
+    vim.env.CC = cc
 end
