@@ -1,9 +1,11 @@
 local icons = require("ceras.core.icons")
 local PREVIEW_LIMIT_MIB = 1
+local NON_BREAKING_SPACE = vim.fn.nr2char(0x00A0)
 
 require("telescope").setup({
     defaults = {
-        prompt_prefix = icons.dashboard.files .. "  ",
+        -- Keep the icon's overhang visible in blended floating windows.
+        prompt_prefix = icons.dashboard.files .. NON_BREAKING_SPACE .. " ",
         selection_caret = icons.separator.arrow .. " ",
         sorting_strategy = "ascending",
         layout_config = {
