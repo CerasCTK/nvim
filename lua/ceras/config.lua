@@ -207,6 +207,11 @@ local config = {
                 config = "telescope",
             },
             {
+                src = "https://github.com/folke/todo-comments.nvim",
+                version = "v1.5.0",
+                config = "todo",
+            },
+            {
                 src = "https://github.com/goolord/alpha-nvim",
                 version = "764cb9e230ac64c22074085a89dfc2b59ef42ea0",
                 config = "alpha",
