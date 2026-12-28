@@ -47,6 +47,11 @@ notify.setup({
     },
     on_open = function(win)
         vim.api.nvim_win_set_config(win, { zindex = 100 })
+        -- A nonempty match outranks hlsearch without changing text or background
+        -- colors. nvim-notify rewrites winhighlight on every animation frame.
+        vim.api.nvim_set_hl(0, "NotifyIgnoreSearch", { sp = "fg", default = true })
+        vim.fn.matchadd("NotifyIgnoreSearch", ".\\+", 1, -1, { window = win })
+
         -- Soft wrapping preserves the original text and Noice highlight ranges.
         vim.wo[win][0].wrap = true
         vim.wo[win][0].linebreak = true

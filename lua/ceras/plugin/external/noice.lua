@@ -43,6 +43,22 @@ require("noice").setup({
     },
 })
 
+-- Noice normally keeps notifications alive throughout command-line mode.
+-- Override only its default, leaving explicit keep callbacks and timeouts intact.
+local notify_view = require("noice.view.backend.notify")
+local send = notify_view._notify
+
+function notify_view:_notify(msg)
+    msg.opts = vim.tbl_extend("keep", msg.opts or {}, {
+        keep = function()
+            local cmdtype = vim.fn.getcmdtype()
+            if cmdtype == "/" or cmdtype == "?" or cmdtype == ":" then return false end
+            return require("noice.util").is_blocking()
+        end,
+    })
+    return send(self, msg)
+end
+
 -- Preserve repeated confirmation dialogs and handle prompt redraws.
 -- https://github.com/folke/noice.nvim/pull/1230
 if compat.has("0.11") then
