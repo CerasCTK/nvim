@@ -13,6 +13,14 @@ return {
         -- Celour variants: corona, ocean, iris, moss, camellia, polaris.
         -- variant = "corona",
     },
+    editor = {
+        -- Enable smooth scrolling for half-page and full-page motions.
+        -- smooth_scroll = true,
+
+        -- Format files automatically before saving.
+        -- Project-specific EditorConfig settings take precedence.
+        -- format_on_save = false,
+    },
     workspace = {
         -- Supported modes: auto, git, file, manual.
         -- default_mode = "auto",
