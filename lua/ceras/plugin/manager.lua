@@ -45,7 +45,7 @@ local setup_deps = function()
     end)
 
     if not ok then
-        vim.notify(tostring(result), vim.log.levels.WARN)
+        vim.notify(tostring(result), vim.log.levels.WARN, { title = "mini.deps" })
         return
     end
 
@@ -89,7 +89,7 @@ M.load = function(spec, mode)
         if is_ok and result then return true end
 
         if not is_ok then
-            vim.notify(tostring(result), vim.log.levels.WARN)
+            vim.notify(tostring(result), vim.log.levels.WARN, { title = "Install plugin: " .. spec.name })
         end
     end
 

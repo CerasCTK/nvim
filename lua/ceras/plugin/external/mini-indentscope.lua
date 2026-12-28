@@ -15,6 +15,7 @@ local excluded = {
 
 vim.api.nvim_create_autocmd({ "BufWinEnter", "FileType" }, {
     group = vim.api.nvim_create_augroup("CerasIndentScope", { clear = true }),
+    desc = "Disable indent guides for special, excluded or large buffers",
     callback = function(args)
         local buf = args.buf
         local bo = vim.bo[buf]

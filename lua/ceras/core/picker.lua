@@ -99,7 +99,7 @@ M.open = function(name)
 
     if name == "live_grep" or name == "grep_string" then
         if vim.fn.executable("rg") == 0 then
-            vim.notify("Workspace search requires ripgrep (rg)", vim.log.levels.WARN)
+            vim.notify("Workspace search requires ripgrep (rg)", vim.log.levels.WARN, { title = "Telescope" })
             return
         end
 

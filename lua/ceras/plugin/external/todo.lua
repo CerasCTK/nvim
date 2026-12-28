@@ -31,7 +31,7 @@ vim.keymap.set("n", "[x", todo.jump_prev, { desc = "Previous TODO comment" })
 
 vim.keymap.set("n", "<leader>ft", function()
     if vim.fn.executable("rg") == 0 then
-        vim.notify("Workspace search requires ripgrep (rg)", vim.log.levels.WARN)
+        vim.notify("Workspace search requires ripgrep (rg)", vim.log.levels.WARN, { title = "TODO comments" })
         return
     end
 

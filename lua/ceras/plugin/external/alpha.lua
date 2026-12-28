@@ -18,7 +18,7 @@ local restore_session = function()
     local sessions = vim.fn.globpath(directory, "*.vim", false, true)
 
     if #sessions == 0 then
-        vim.notify("No sessions in " .. directory, vim.log.levels.INFO)
+        vim.notify("No sessions in " .. directory, vim.log.levels.INFO, { title = "Restore session" })
         return
     end
 
@@ -60,7 +60,7 @@ local button = function(width, key, icon, label, compact, action)
             cursor = 1,
             hl = highlight,
             hl_shortcut = "AlphaShortcut",
-            keymap = { "n", key, action, { silent = true, nowait = true } },
+            keymap = { "n", key, action, { silent = true, nowait = true, desc = label } },
         },
     }
 end
@@ -133,6 +133,7 @@ local show_dashboard = function()
 
     vim.api.nvim_create_autocmd("User", {
         pattern = "AlphaReady",
+        desc = "Configure the dashboard window and disable scrolling",
         callback = function()
             vim.b.miniindentscope_disable = true
 
@@ -152,7 +153,7 @@ local show_dashboard = function()
                 "<C-f>",
                 "<C-b>",
             }) do
-                vim.keymap.set("n", key, "<Nop>", { buffer = true })
+                vim.keymap.set("n", key, "<Nop>", { buffer = true, desc = "Disable dashboard navigation with " .. key })
             end
 
             local status, tabs = vim.o.laststatus, vim.o.showtabline
@@ -160,6 +161,7 @@ local show_dashboard = function()
 
             vim.api.nvim_create_autocmd("User", {
                 pattern = "AlphaClosed",
+                desc = "Restore the statusline and tabline after closing the dashboard",
                 once = true,
                 callback = function()
                     -- No need to redraw the bars during shutdown.
@@ -180,5 +182,6 @@ end
 vim.api.nvim_create_autocmd("VimEnter", {
     once = true,
     nested = true,
+    desc = "Show the dashboard on empty startup",
     callback = show_dashboard,
 })

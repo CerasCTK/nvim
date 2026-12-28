@@ -129,6 +129,7 @@ local events = {
 
 vim.api.nvim_create_autocmd(events, {
     group = group,
+    desc = "Highlight references or matching words under the cursor",
     callback = function(args)
         if args.buf ~= vim.api.nvim_get_current_buf() then return end
 
@@ -158,6 +159,7 @@ vim.api.nvim_create_autocmd(events, {
 
 vim.api.nvim_create_autocmd({ "BufLeave", "WinLeave", "InsertEnter", "CmdlineEnter" }, {
     group = group,
+    desc = "Clear reference and word highlights",
     callback = clear,
 })
 

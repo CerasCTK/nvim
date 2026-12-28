@@ -134,7 +134,7 @@ require("neo-tree").setup({
         {
             event = "neo_tree_popup_input_ready",
             handler = function(args)
-                local opts = { buffer = args.bufnr }
+                local opts = { buffer = args.bufnr, desc = "Leave Insert mode in the Neo-tree popup" }
 
                 vim.keymap.set("i", "<esc>", vim.cmd.stopinsert, opts)
                 vim.keymap.set("i", "jk", vim.cmd.stopinsert, opts)
@@ -186,10 +186,10 @@ require("neo-tree").setup({
 
         window = {
             fuzzy_finder_mappings = {
-                ["<CR>"] = open_filtered_file,
+                ["<CR>"] = { open_filtered_file, desc = "Open the selected file in filtered results" },
                 {
                     n = {
-                        ["<CR>"] = open_filtered_file,
+                        ["<CR>"] = { open_filtered_file, desc = "Open the selected file in filtered results" },
                     },
                 },
             },

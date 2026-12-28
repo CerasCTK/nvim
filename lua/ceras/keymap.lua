@@ -62,10 +62,10 @@ end, { desc = "Open the manual page for the word under cursor" })
 
 vim.keymap.set({ "n", "x" }, "j", function()
     return vim.v.count == 0 and "gj" or "j"
-end, { desc = "Move down with wrap-aware", expr = true })
+end, { desc = "Move down by display line unless a count is given", expr = true })
 vim.keymap.set({ "n", "x" }, "k", function()
     return vim.v.count == 0 and "gk" or "k"
-end, { desc = "Move up with wrap-aware", expr = true })
+end, { desc = "Move up by display line unless a count is given", expr = true })
 
 vim.keymap.set("x", "<leader>p", '"_dP', { desc = "Paste without yanking" })
 vim.keymap.set({ "n", "v" }, "<leader>d", '"_d', { desc = "Delete without yanking" })
@@ -230,4 +230,4 @@ vim.keymap.set("n", "&", function()
     if not vim.bo.modifiable then return end
 
     vim.cmd("&&")
-end, { desc = "Repeat the last subtitution on only modifiable buftype" })
+end, { desc = "Repeat the last substitution with the same flags" })

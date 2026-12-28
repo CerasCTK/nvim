@@ -52,7 +52,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 
 vim.api.nvim_create_autocmd("BufWritePre", {
     group = vim.api.nvim_create_augroup("AutoCreateDir", { clear = true }),
-    desc = "Create missing directories when save file",
+    desc = "Create missing directories before saving",
     callback = function(args)
         local path = args.match
         local has_uri_scheme = path:match("^%w%w+:[\\/][\\/]")
@@ -322,7 +322,7 @@ vim.api.nvim_create_autocmd("ModeChanged", {
 
 vim.api.nvim_create_autocmd("TextYankPost", {
     group = yank_group,
-    desc = "Restore the cursor position back to its pre-yank location immediately after copy text",
+    desc = "Restore the cursor position after yanking",
     callback = function()
         local position = vim.b.cursor_pre_yank
 

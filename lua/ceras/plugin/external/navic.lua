@@ -24,6 +24,7 @@ local winbar = " %t  %{%v:lua.CerasNavicLocation()%}"
 
 vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter", "FileType" }, {
     group = vim.api.nvim_create_augroup("CerasWinbar", { clear = true }),
+    desc = "Show the Navic winbar in regular file windows",
     callback = function(args)
         if args.buf ~= vim.api.nvim_get_current_buf() then return end
 

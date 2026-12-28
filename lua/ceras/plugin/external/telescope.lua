@@ -34,7 +34,7 @@ if not pcall(telescope.load_extension, "fzf") then
         local source = vim.api.nvim_get_runtime_file("lua/fzf_lib.lua", false)[1]
 
         if not source then
-            vim.notify("Install telescope-fzf-native.nvim first", vim.log.levels.WARN)
+            vim.notify("Install telescope-fzf-native.nvim first", vim.log.levels.WARN, { title = "Telescope FZF" })
             return
         end
 
@@ -43,7 +43,7 @@ if not pcall(telescope.load_extension, "fzf") then
         local cc = compiler.cc()
 
         if not cc or vim.fn.executable(cc) ~= 1 then
-            vim.notify("C compiler unavailable. Check CC and PATH.", vim.log.levels.ERROR)
+            vim.notify("C compiler unavailable. Check CC and PATH.", vim.log.levels.ERROR, { title = "Telescope FZF" })
             return
         end
 
@@ -55,7 +55,7 @@ if not pcall(telescope.load_extension, "fzf") then
         if platform.is_windows and (name == "cl" or name == "clang-cl") then
             -- Use the upstream CMake project to export DLL symbols for MSVC.
             if vim.fn.executable("cmake") ~= 1 or vim.fn.executable("ninja") ~= 1 then
-                vim.notify("MSVC builds require CMake and Ninja", vim.log.levels.ERROR)
+                vim.notify("MSVC builds require CMake and Ninja", vim.log.levels.ERROR, { title = "Telescope FZF" })
                 return
             end
 
@@ -86,19 +86,24 @@ if not pcall(telescope.load_extension, "fzf") then
 
             if result.code ~= 0 then
                 local details = vim.trim((result.stdout or "") .. "\n" .. (result.stderr or ""))
-                vim.notify("Failed to build telescope-fzf-native.nvim.\n" .. details, vim.log.levels.ERROR)
+                vim.notify(
+                    "Failed to build telescope-fzf-native.nvim.\n" .. details,
+                    vim.log.levels.ERROR,
+                    { title = "Telescope FZF" }
+                )
                 return
             end
         end
 
         if vim.fn.filereadable(vim.fs.joinpath(root, output)) ~= 1 then
-            vim.notify("Build failed: missing " .. output, vim.log.levels.ERROR)
+            vim.notify("Build failed: missing " .. output, vim.log.levels.ERROR, { title = "Telescope FZF" })
             return
         end
 
         vim.notify(
             "telescope-fzf-native.nvim built successfully.\nRestart Neovim to enable native sorting.",
-            vim.log.levels.INFO
+            vim.log.levels.INFO,
+            { title = "Telescope FZF" }
         )
     end, { desc = "Build the native Telescope sorter" })
 end

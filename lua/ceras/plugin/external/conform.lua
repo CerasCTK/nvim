@@ -37,7 +37,7 @@ conform.setup({
 
 local format = function()
     if not vim.bo.modifiable then
-        vim.notify("Buffer is not modifiable", vim.log.levels.WARN)
+        vim.notify("Buffer is not modifiable", vim.log.levels.WARN, { title = "Format" })
         return
     end
 
@@ -55,7 +55,7 @@ vim.keymap.set("n", "<leader>tf", function()
     vim.b.format_on_save = not need_format_on_save(0)
 
     local state = vim.b.format_on_save and "enabled" or "disabled"
-    vim.notify("Format on save (buffer): " .. state)
+    vim.notify("Format on save (buffer): " .. state, vim.log.levels.INFO, { title = "Format" })
 end, { desc = "Toggle format on save for current buffer" })
 
 vim.keymap.set("n", "<leader>tF", function()
@@ -67,5 +67,5 @@ vim.keymap.set("n", "<leader>tF", function()
     end
 
     local state = vim.g.format_on_save and "enabled" or "disabled"
-    vim.notify("Format on save (global): " .. state)
+    vim.notify("Format on save (global): " .. state, vim.log.levels.INFO, { title = "Format" })
 end, { desc = "Toggle format on save for all buffers" })

@@ -32,7 +32,7 @@ local normalize_plugin = function(plugin)
     end
 
     if not spec.name then
-        vim.notify("External plugin requires a name or source", vim.log.levels.WARN)
+        vim.notify("External plugin requires a name or source", vim.log.levels.WARN, { title = "Plugins" })
         return
     end
 
@@ -47,7 +47,7 @@ local load_plugin = function(plugin)
     local ok, err = manager.load(spec, mode)
 
     if not ok then
-        vim.notify(tostring(err), vim.log.levels.WARN)
+        vim.notify(tostring(err), vim.log.levels.WARN, { title = "Load plugin: " .. spec.name })
         return
     end
 
@@ -57,7 +57,7 @@ local load_plugin = function(plugin)
     local is_configured, config_err = pcall(require, module)
 
     if not is_configured then
-        vim.notify(tostring(config_err), vim.log.levels.WARN)
+        vim.notify(tostring(config_err), vim.log.levels.WARN, { title = "Configure plugin: " .. spec.name })
     end
 
     return is_configured
@@ -74,7 +74,7 @@ end
 
 local ok, err = pcall(vim.cmd.colorscheme, scheme)
 if not ok then
-    vim.notify(tostring(err), vim.log.levels.WARN)
+    vim.notify(tostring(err), vim.log.levels.WARN, { title = "Colorscheme" })
     vim.cmd.colorscheme("default")
 end
 
