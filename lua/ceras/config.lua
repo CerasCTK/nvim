@@ -137,11 +137,16 @@ local config = {
                 config = "autopairs",
             },
 
-            -- Formatting
+            -- Formatting and linting
             {
                 src = "https://github.com/stevearc/conform.nvim",
                 version = "master",
                 config = "conform",
+            },
+            {
+                src = "https://github.com/mfussenegger/nvim-lint",
+                version = "master",
+                config = "lint",
             },
 
             -- Command line and messages

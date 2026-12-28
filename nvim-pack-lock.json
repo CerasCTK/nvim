@@ -85,6 +85,11 @@
       "src": "https://github.com/windwp/nvim-autopairs",
       "version": "'master'"
     },
+    "nvim-lint": {
+      "rev": "232133d6aac0863e839abd81260c37da4c03f051",
+      "src": "https://github.com/mfussenegger/nvim-lint",
+      "version": "'master'"
+    },
     "nvim-notify": {
       "rev": "8701bece920b38ea289b457f902e2ad184131a5d",
       "src": "https://github.com/rcarriga/nvim-notify",
