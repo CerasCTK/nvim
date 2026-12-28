@@ -85,7 +85,7 @@ require("neo-tree").setup({
     },
 
     clipboard = {
-        sync = "universal",
+        sync = "global",
     },
 
     commands = {
