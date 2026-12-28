@@ -23,7 +23,7 @@
     "conform.nvim": {
       "rev": "d016443b1275c990cb7b278777e1129ee403191f",
       "src": "https://github.com/stevearc/conform.nvim",
-      "version": "'d016443b1275c990cb7b278777e1129ee403191f'"
+      "version": "'master'"
     },
     "dropbar.nvim": {
       "rev": "72807fded05b0222c8cf583802c8cf1e128e1e60",
@@ -91,7 +91,7 @@
       "version": "'master'"
     },
     "nvim-treesitter": {
-      "rev": "8ba77e79d8d734ac2184bfee0aaff397d3eb7f49",
+      "rev": "d86b5a1fd44471614162e03af641480136472313",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },

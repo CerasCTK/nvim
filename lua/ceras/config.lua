@@ -140,7 +140,7 @@ local config = {
             -- Formatting
             {
                 src = "https://github.com/stevearc/conform.nvim",
-                version = "d016443b1275c990cb7b278777e1129ee403191f",
+                version = "master",
                 config = "conform",
             },
 
