@@ -1,5 +1,21 @@
 local platform = require("ceras.environment.platform")
 
+-- Prefer PowerShell on Windows and fall back to Command Prompt.
+if platform.is_windows then
+    if vim.fn.executable("pwsh") == 1 then
+        vim.opt.shell = "pwsh"
+    elseif vim.fn.executable("powershell") == 1 then
+        vim.opt.shell = "powershell"
+    else
+        vim.opt.shell = "cmd.exe"
+    end
+
+    if vim.o.shell ~= "cmd.exe" then
+        vim.opt.shellcmdflag = "-NoLogo -NoProfile -Command"
+        vim.opt.shellxquote = ""
+    end
+end
+
 -- Disable unused providers
 vim.g.loaded_node_provider = 0
 vim.g.loaded_perl_provider = 0
