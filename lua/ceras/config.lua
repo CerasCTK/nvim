@@ -79,7 +79,7 @@ local config = {
             },
             {
                 src = "https://github.com/nvim-mini/mini.icons",
-                version = "v0.17.0",
+                version = "main",
                 enabled = icon_provider == "mini.icons",
                 config = "mini-icons",
             },
@@ -111,12 +111,12 @@ local config = {
             -- Indentation
             {
                 src = "https://github.com/lukas-reineke/indent-blankline.nvim",
-                version = "v3.11.1",
+                version = "master",
                 config = "indent-blankline",
             },
             {
                 src = "https://github.com/nvim-mini/mini.indentscope",
-                version = "v0.19.0",
+                version = "main",
                 config = "mini-indentscope",
             },
 
@@ -139,12 +139,12 @@ local config = {
             -- Command line and messages
             {
                 src = "https://github.com/folke/noice.nvim",
-                version = "7bfd942445fb63089b59f97ca487d605e715f155",
+                version = "main",
                 config = "noice",
             },
             {
                 src = "https://github.com/nacro90/numb.nvim",
-                version = "40548e23f3b053defdc5daa99943e05132b99cc9",
+                version = "master",
                 config = "numb",
             },
 
@@ -163,20 +163,20 @@ local config = {
             -- Terminal
             {
                 src = "https://github.com/akinsho/toggleterm.nvim",
-                version = "9a88eae817ef395952e08650b3283726786fb5fb",
+                version = "main",
                 config = "toggleterm",
             },
 
             -- Winbar
             {
                 src = "https://github.com/Bekaboo/dropbar.nvim",
-                version = "v14.3.1",
+                version = "master",
                 enabled = use_dropbar,
                 config = "dropbar",
             },
             {
                 src = "https://github.com/SmiteshP/nvim-navic",
-                version = "455808fd0fae06e6d70fadfd61432275db8f34ce",
+                version = "master",
                 enabled = not use_dropbar,
                 config = "navic",
             },
@@ -199,14 +199,14 @@ local config = {
             },
             {
                 src = "https://github.com/akinsho/bufferline.nvim",
-                version = "v4.9.1",
+                version = "main",
                 config = "bufferline",
             },
 
             -- Search and dashboard
             {
                 src = "https://github.com/nvim-telescope/telescope-fzf-native.nvim",
-                version = "b25b749b9db64d375d782094e2b9dce53ad53a40",
+                version = "main",
             },
             {
                 src = "https://github.com/nvim-telescope/telescope.nvim",
@@ -215,12 +215,12 @@ local config = {
             },
             {
                 src = "https://github.com/folke/todo-comments.nvim",
-                version = "v1.5.0",
+                version = "main",
                 config = "todo",
             },
             {
                 src = "https://github.com/goolord/alpha-nvim",
-                version = "764cb9e230ac64c22074085a89dfc2b59ef42ea0",
+                version = "main",
                 config = "alpha",
             },
         },
