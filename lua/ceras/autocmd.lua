@@ -1,6 +1,46 @@
 local workspace = require("ceras.core.workspace")
 local treesitter = require("ceras.core.treesitter")
 local compat = require("ceras.environment.compat")
+local buffer = require("ceras.core.buffer")
+
+-- CmdlineChanged has no cmdlevel. Keep nested prompts separate.
+local prompts = {}
+
+vim.api.nvim_create_autocmd({ "CmdlineEnter", "CmdlineChanged", "CmdlineLeave" }, {
+    group = vim.api.nvim_create_augroup("LargeBufferPreview", { clear = true }),
+    desc = "Skip whole-buffer substitution previews in large buffers",
+    pattern = ":",
+    callback = function(args)
+        if args.event == "CmdlineEnter" then
+            prompts[#prompts + 1] = { large = buffer.is_large_buffer(args.buf) }
+            return
+        end
+
+        local prompt = prompts[#prompts]
+        if not prompt then return end
+
+        if args.event == "CmdlineLeave" then
+            table.remove(prompts)
+        elseif prompt.large then
+            local line = vim.fn.getcmdline()
+            local command = line:match("^%s*%%") and vim.fn.fullcommand(line)
+
+            if command == "substitute" or command == "smagic" or command == "snomagic" then
+                if vim.o.inccommand ~= "" then
+                    prompt.inccommand = vim.o.inccommand
+                    vim.o.inccommand = ""
+                end
+                return
+            end
+        end
+
+        -- Restore on exit and when the user edits the line into another command.
+        if prompt.inccommand then
+            vim.o.inccommand = prompt.inccommand
+            prompt.inccommand = nil
+        end
+    end,
+})
 
 vim.api.nvim_create_autocmd("TextYankPost", {
     group = vim.api.nvim_create_augroup("HighlightYank", { clear = true }),
