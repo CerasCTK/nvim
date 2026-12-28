@@ -66,9 +66,14 @@ local button = function(width, key, icon, label, compact, action)
 end
 
 local show_dashboard = function()
-    if #vim.api.nvim_list_uis() == 0 or vim.fn.argc(-1) > 0
-        or vim.v.this_session ~= "" or vim.v.errmsg ~= ""
-        or vim.bo.buftype ~= "" or vim.bo.filetype ~= "" or vim.bo.modified
+    if
+        #vim.api.nvim_list_uis() == 0
+        or vim.fn.argc(-1) > 0
+        or vim.v.this_session ~= ""
+        or vim.v.errmsg ~= ""
+        or vim.bo.buftype ~= ""
+        or vim.bo.filetype ~= ""
+        or vim.bo.modified
         or vim.api.nvim_buf_get_name(0) ~= ""
     then
         return
@@ -118,7 +123,11 @@ local show_dashboard = function()
             { type = "padding", val = full and 2 or 1 },
             menu,
             { type = "padding", val = gap },
-            { type = "text", val = full and footer or short_footer, opts = { position = "center", hl = "AlphaFooter" } },
+            {
+                type = "text",
+                val = full and footer or short_footer,
+                opts = { position = "center", hl = "AlphaFooter" },
+            },
         }
     end
 
@@ -130,8 +139,18 @@ local show_dashboard = function()
             vim.opt_local.statuscolumn = ""
             vim.wo.scrolloff, vim.wo.sidescrolloff = 0, 0
             for _, key in ipairs({
-                "h", "l", "<Left>", "<Right>", "<ScrollWheelUp>", "<ScrollWheelDown>", "<ScrollWheelLeft>",
-                "<ScrollWheelRight>", "<C-d>", "<C-u>", "<C-f>", "<C-b>"
+                "h",
+                "l",
+                "<Left>",
+                "<Right>",
+                "<ScrollWheelUp>",
+                "<ScrollWheelDown>",
+                "<ScrollWheelLeft>",
+                "<ScrollWheelRight>",
+                "<C-d>",
+                "<C-u>",
+                "<C-f>",
+                "<C-b>",
             }) do
                 vim.keymap.set("n", key, "<Nop>", { buffer = true })
             end

@@ -209,7 +209,7 @@ require("neo-tree").setup({
             enabled = true,
             leave_dirs_open = true,
         },
-    }
+    },
 })
 
 local sources = {

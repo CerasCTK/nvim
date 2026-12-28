@@ -36,7 +36,7 @@ vim.opt.sidescrolloff = 10
 vim.opt.termguicolors = true
 
 vim.opt.fillchars = {
-    eob = " "
+    eob = " ",
 }
 
 vim.opt.signcolumn = "yes"

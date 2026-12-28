@@ -60,61 +60,31 @@ vim.keymap.set("n", "<leader>hm", function()
     vim.cmd.Man()
 end, { desc = "Open the manual page for the word under cursor" })
 
-vim.keymap.set(
-    { "n", "x" },
-    "j",
-    function()
-        return vim.v.count == 0 and "gj" or "j"
-    end,
-    { desc = "Move down with wrap-aware", expr = true }
-)
-vim.keymap.set(
-    { "n", "x" },
-    "k",
-    function()
-        return vim.v.count == 0 and "gk" or "k"
-    end,
-    { desc = "Move up with wrap-aware", expr = true }
-)
+vim.keymap.set({ "n", "x" }, "j", function()
+    return vim.v.count == 0 and "gj" or "j"
+end, { desc = "Move down with wrap-aware", expr = true })
+vim.keymap.set({ "n", "x" }, "k", function()
+    return vim.v.count == 0 and "gk" or "k"
+end, { desc = "Move up with wrap-aware", expr = true })
 
-vim.keymap.set("x", "<leader>p", "\"_dP", { desc = "Paste without yanking" })
-vim.keymap.set({ "n", "v" }, "<leader>d", "\"_d", { desc = "Delete without yanking" })
+vim.keymap.set("x", "<leader>p", '"_dP', { desc = "Paste without yanking" })
+vim.keymap.set({ "n", "v" }, "<leader>d", '"_d', { desc = "Delete without yanking" })
 
-vim.keymap.set(
-    { "n", "x", "o" },
-    "n",
-    function()
-        local cmd = vim.v.searchforward == 1 and "n" or "N"
-        return vim.api.nvim_get_mode().mode == "n" and (cmd .. "zzzv") or cmd
-    end,
-    { desc = "Next search match (centered in normal)", expr = true }
-)
-vim.keymap.set(
-    { "n", "x", "o" },
-    "N",
-    function()
-        local cmd = vim.v.searchforward == 1 and "N" or "n"
-        return vim.api.nvim_get_mode().mode == "n" and (cmd .. "zzzv") or cmd
-    end,
-    { desc = "Previous search match (centered in normal)", expr = true }
-)
+vim.keymap.set({ "n", "x", "o" }, "n", function()
+    local cmd = vim.v.searchforward == 1 and "n" or "N"
+    return vim.api.nvim_get_mode().mode == "n" and (cmd .. "zzzv") or cmd
+end, { desc = "Next search match (centered in normal)", expr = true })
+vim.keymap.set({ "n", "x", "o" }, "N", function()
+    local cmd = vim.v.searchforward == 1 and "N" or "n"
+    return vim.api.nvim_get_mode().mode == "n" and (cmd .. "zzzv") or cmd
+end, { desc = "Previous search match (centered in normal)", expr = true })
 
-vim.keymap.set(
-    { "n", "x", "o" },
-    ";",
-    function()
-        return vim.fn.getcharsearch().forward == 1 and ";" or ","
-    end,
-    { desc = "Next character search match", expr = true }
-)
-vim.keymap.set(
-    { "n", "x", "o" },
-    ",",
-    function()
-        return vim.fn.getcharsearch().forward == 1 and "," or ";"
-    end,
-    { desc = "Previous character search match", expr = true }
-)
+vim.keymap.set({ "n", "x", "o" }, ";", function()
+    return vim.fn.getcharsearch().forward == 1 and ";" or ","
+end, { desc = "Next character search match", expr = true })
+vim.keymap.set({ "n", "x", "o" }, ",", function()
+    return vim.fn.getcharsearch().forward == 1 and "," or ";"
+end, { desc = "Previous character search match", expr = true })
 
 vim.keymap.set("n", "<c-d>", scroll.action("<c-d>zz"), { desc = "Scroll down half page and center cursor" })
 vim.keymap.set("n", "<c-u>", scroll.action("<c-u>zz"), { desc = "Scroll up half page and center cursor" })
@@ -138,9 +108,7 @@ vim.keymap.set("v", "<", "<gv", { desc = "Outdent and maintain visual selection"
 local can_move_lines = function(first_row, last_row, is_go_down)
     local total_lines = vim.api.nvim_buf_line_count(0)
 
-    if (is_go_down and last_row >= total_lines)
-        or (not is_go_down and first_row <= 1)
-    then
+    if (is_go_down and last_row >= total_lines) or (not is_go_down and first_row <= 1) then
         vim.notify("Cannot move beyond buffer boundaries", vim.log.levels.WARN, { title = "Line movement" })
 
         return false
@@ -241,28 +209,18 @@ vim.keymap.set("n", "zk", fold.move("zk"), { desc = "Focus previous fold at the 
 
 vim.keymap.set("n", "<leader>i", vim.show_pos, { desc = "Show syntax highlight under cursor" })
 
-vim.keymap.set("n", "gco", "o<esc>V\"_cx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add comment below" })
-vim.keymap.set("n", "gcO", "O<esc>V\"_cx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add comment above" })
+vim.keymap.set("n", "gco", 'o<esc>V"_cx<esc><cmd>normal gcc<cr>fxa<bs>', { desc = "Add comment below" })
+vim.keymap.set("n", "gcO", 'O<esc>V"_cx<esc><cmd>normal gcc<cr>fxa<bs>', { desc = "Add comment above" })
 
-vim.keymap.set(
-    { "n", "x" },
-    "y",
-    function()
-        vim.b.cursor_pre_yank = vim.api.nvim_win_get_cursor(0)
-        return "y"
-    end,
-    { desc = "Yank text and cache original cursor position", expr = true }
-)
+vim.keymap.set({ "n", "x" }, "y", function()
+    vim.b.cursor_pre_yank = vim.api.nvim_win_get_cursor(0)
+    return "y"
+end, { desc = "Yank text and cache original cursor position", expr = true })
 
-vim.keymap.set(
-    "n",
-    "Y",
-    function()
-        vim.b.cursor_pre_yank = vim.api.nvim_win_get_cursor(0)
-        return "yg_"
-    end,
-    { desc = "Yank to the last non-blank character of the line and cache cursor", expr = true }
-)
+vim.keymap.set("n", "Y", function()
+    vim.b.cursor_pre_yank = vim.api.nvim_win_get_cursor(0)
+    return "yg_"
+end, { desc = "Yank to the last non-blank character of the line and cache cursor", expr = true })
 
 vim.keymap.set("n", "<leader>pw", require("ceras.core.workspace").select_mode, { desc = "Select workspace mode" })
 

@@ -20,7 +20,8 @@ local add_marker = function(marker)
 
     -- Require relative paths. Surround the marker with slashes so the last
     -- check also rejects "." and ".." as the first or last path component.
-    if marker:match("^/")
+    if
+        marker:match("^/")
         or marker:match("^%a:")
         or marker:match("/$")
         or marker:find("//", 1, true)
@@ -118,11 +119,7 @@ end
 local resolve_root = function(bufnr, filename, mode)
     local cached = root_cache[bufnr]
 
-    if cached
-        and cached.filename == filename
-        and cached.mode == mode
-        and vim.fn.isdirectory(cached.root) == 1
-    then
+    if cached and cached.filename == filename and cached.mode == mode and vim.fn.isdirectory(cached.root) == 1 then
         return cached.root
     end
 
@@ -176,9 +173,7 @@ end
 M.get_mode = function(bufnr)
     bufnr = bufnr or vim.api.nvim_get_current_buf()
 
-    return vim.w.workspace_mode
-        or M.get_project_mode(bufnr)
-        or config.workspace.default_mode
+    return vim.w.workspace_mode or M.get_project_mode(bufnr) or config.workspace.default_mode
 end
 
 M.update = function(bufnr)
@@ -200,9 +195,7 @@ M.update = function(bufnr)
 
     if not root then return nil, err end
 
-    if vim.fn.haslocaldir() == 1
-        and vim.fs.normalize(vim.fn.getcwd(), { expand_env = false }) == root
-    then
+    if vim.fn.haslocaldir() == 1 and vim.fs.normalize(vim.fn.getcwd(), { expand_env = false }) == root then
         return root
     end
 
@@ -247,11 +240,7 @@ M.set_mode = function(mode)
     end
 
     if err then
-        vim.notify(
-            err .. "\nWorking directory unchanged",
-            vim.log.levels.WARN,
-            { title = "Workspace" }
-        )
+        vim.notify(err .. "\nWorking directory unchanged", vim.log.levels.WARN, { title = "Workspace" })
 
         return
     end
@@ -271,33 +260,28 @@ M.select_mode = function()
     local current_mode = M.get_mode()
     local selected_mode = vim.w.workspace_mode or "inherit"
 
-    local label = selected_mode == "inherit"
-        and ("inherit " .. icons.separator.arrow .. " " .. current_mode)
+    local label = selected_mode == "inherit" and ("inherit " .. icons.separator.arrow .. " " .. current_mode)
         or selected_mode
 
-    vim.ui.select(
-        selectable_modes,
-        {
-            prompt = "Select workspace mode (current: " .. label .. ")",
-            format_item = function(mode)
-                local per_mode_label = mode .. " - " .. mode_descriptions[mode]
+    vim.ui.select(selectable_modes, {
+        prompt = "Select workspace mode (current: " .. label .. ")",
+        format_item = function(mode)
+            local per_mode_label = mode .. " - " .. mode_descriptions[mode]
 
-                if mode == selected_mode then
-                    per_mode_label = per_mode_label .. " (selected)"
-                end
+            if mode == selected_mode then
+                per_mode_label = per_mode_label .. " (selected)"
+            end
 
-                return per_mode_label
-            end,
-        },
-        function(choice)
-            if not choice then return end
-            if not vim.api.nvim_win_is_valid(winid) then return end
+            return per_mode_label
+        end,
+    }, function(choice)
+        if not choice then return end
+        if not vim.api.nvim_win_is_valid(winid) then return end
 
-            vim.api.nvim_win_call(winid, function()
-                M.set_mode(choice)
-            end)
-        end
-    )
+        vim.api.nvim_win_call(winid, function()
+            M.set_mode(choice)
+        end)
+    end)
 end
 
 return M

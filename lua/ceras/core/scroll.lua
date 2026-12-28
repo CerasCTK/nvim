@@ -80,7 +80,8 @@ M.action = function(keys)
 
         vim.cmd.normal({ args = { count .. motion }, bang = true })
 
-        if vim.bo.buftype ~= ""
+        if
+            vim.bo.buftype ~= ""
             or vim.wo.wrap
             or vim.wo.diff
             or vim.api.nvim_win_get_config(0).relative ~= ""

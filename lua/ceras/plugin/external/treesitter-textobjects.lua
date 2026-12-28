@@ -29,8 +29,8 @@ local selections = {
 }
 
 local swap_parameter = function(bufnr, is_forward)
-    local current_node, adjacent_node = treesitter.get_adjacent_captured_nodes(
-        bufnr, query_type, "parameter.inner", is_forward)
+    local current_node, adjacent_node =
+        treesitter.get_adjacent_captured_nodes(bufnr, query_type, "parameter.inner", is_forward)
 
     if not current_node or not adjacent_node then return end
 
@@ -111,7 +111,9 @@ local attach_keymaps = function(bufnr)
                     local key = motion.prefix .. (motion.is_end and object.key:upper() or object.key)
                     local command = string.format(
                         "<cmd>lua require('nvim-treesitter-textobjects.move').%s(%q, %q)<cr>",
-                        motion.method, "@" .. move_capture, query_type
+                        motion.method,
+                        "@" .. move_capture,
+                        query_type
                     )
 
                     set_keymaps(move_modes, key, function()

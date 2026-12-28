@@ -133,7 +133,9 @@ vim.api.nvim_create_autocmd(events, {
         if args.buf ~= vim.api.nvim_get_current_buf() then return end
 
         -- Keep the current highlights for consecutive reference jumps.
-        if args.event == "CursorMoved" and jump_target
+        if
+            args.event == "CursorMoved"
+            and jump_target
             and vim.deep_equal(jump_target, vim.api.nvim_win_get_cursor(0))
         then
             jump_target = nil
@@ -144,9 +146,13 @@ vim.api.nvim_create_autocmd(events, {
 
         local win, request_generation = vim.api.nvim_get_current_win(), generation
 
-        timer:start(DELAY_MS, 0, vim.schedule_wrap(function()
-            highlight(args.buf, win, request_generation)
-        end))
+        timer:start(
+            DELAY_MS,
+            0,
+            vim.schedule_wrap(function()
+                highlight(args.buf, win, request_generation)
+            end)
+        )
     end,
 })
 

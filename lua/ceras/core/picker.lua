@@ -41,34 +41,36 @@ local function show_lsp_results(list)
     local config = require("telescope.config").values
     local opts = {}
 
-    require("telescope.pickers").new(opts, {
-        prompt_title = list.title,
-        finder = require("telescope.finders").new_table({
-            results = items,
-            entry_maker = require("telescope.make_entry").gen_from_quickfix(opts),
-        }),
-        previewer = config.qflist_previewer(opts),
-        sorter = config.generic_sorter(opts),
-        attach_mappings = function(prompt)
-            -- Telescope v0.2.2 passes one-based list columns directly to the cursor API.
-            local select_action = require("telescope.actions.set").select --[[@as {replace: fun(self: table, fn: function)}]]
+    require("telescope.pickers")
+        .new(opts, {
+            prompt_title = list.title,
+            finder = require("telescope.finders").new_table({
+                results = items,
+                entry_maker = require("telescope.make_entry").gen_from_quickfix(opts),
+            }),
+            previewer = config.qflist_previewer(opts),
+            sorter = config.generic_sorter(opts),
+            attach_mappings = function(prompt)
+                -- Telescope v0.2.2 passes one-based list columns directly to the cursor API.
+                local select_action = require("telescope.actions.set").select --[[@as {replace: fun(self: table, fn: function)}]]
 
-            select_action:replace(function(_, mode)
-                local entry = require("telescope.actions.state").get_selected_entry()
-                if not entry then return end
+                select_action:replace(function(_, mode)
+                    local entry = require("telescope.actions.state").get_selected_entry()
+                    if not entry then return end
 
-                require("telescope.actions").close(prompt)
+                    require("telescope.actions").close(prompt)
 
-                if mode == "horizontal" then vim.cmd.split() end
-                if mode == "vertical" then vim.cmd.vsplit() end
-                if mode == "tab" then vim.cmd("tab split") end
+                    if mode == "horizontal" then vim.cmd.split() end
+                    if mode == "vertical" then vim.cmd.vsplit() end
+                    if mode == "tab" then vim.cmd("tab split") end
 
-                jump(entry.value)
-            end)
+                    jump(entry.value)
+                end)
 
-            return true
-        end,
-    }):find()
+                return true
+            end,
+        })
+        :find()
 end
 
 M.open = function(name)
@@ -103,7 +105,7 @@ M.open = function(name)
 
         local opts = {
             cwd = vim.fn.getcwd(),
-            additional_args = { "--hidden", "--glob", "!.git" }
+            additional_args = { "--hidden", "--glob", "!.git" },
         }
 
         if name == "grep_string" then

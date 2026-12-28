@@ -187,8 +187,7 @@ vim.api.nvim_create_autocmd("BufWritePre", {
         if excluded_filetypes[buffer_options.filetype] then return end
 
         local editorconfig = vim.b[bufnr].editorconfig
-        local has_trim_rule = type(editorconfig) == "table"
-            and editorconfig.trim_trailing_whitespace ~= nil
+        local has_trim_rule = type(editorconfig) == "table" and editorconfig.trim_trailing_whitespace ~= nil
 
         if has_trim_rule then return end
 
@@ -256,13 +255,10 @@ vim.api.nvim_create_autocmd({ "BufWinEnter", "FileType" }, {
             local has_compatible_manual_folding = foldmethod == "manual"
                 and (foldexpr == "0" or foldexpr == treesitter_foldexpr)
 
-            local has_treesitter_folding = foldmethod == "expr"
-                and foldexpr == treesitter_foldexpr
+            local has_treesitter_folding = foldmethod == "expr" and foldexpr == treesitter_foldexpr
 
             local is_managed = vim.w[winid].ceras_fold_buf == bufnr
-            local reset_by_ftplugin = is_managed
-                and foldmethod == "expr"
-                and foldexpr == "0"
+            local reset_by_ftplugin = is_managed and foldmethod == "expr" and foldexpr == "0"
 
             if lang and (has_compatible_manual_folding or reset_by_ftplugin) then
                 vim.api.nvim_set_option_value("foldexpr", treesitter_foldexpr, opts)

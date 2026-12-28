@@ -68,8 +68,18 @@ gitsigns.setup({
         map("x", "<leader>gs", ":Gitsigns stage_hunk<cr>", "Stage or unstage selected lines")
         map("x", "<leader>gr", ":Gitsigns reset_hunk<cr>", "Reset selected lines")
 
-        map("n", "<leader>gS", confirm_buffer("Stage all changes in this buffer?", gitsigns.stage_buffer), "Stage Git buffer")
-        map("n", "<leader>gR", confirm_buffer("Discard all unstaged changes in this buffer?", gitsigns.reset_buffer), "Reset unstaged buffer changes")
+        map(
+            "n",
+            "<leader>gS",
+            confirm_buffer("Stage all changes in this buffer?", gitsigns.stage_buffer),
+            "Stage Git buffer"
+        )
+        map(
+            "n",
+            "<leader>gR",
+            confirm_buffer("Discard all unstaged changes in this buffer?", gitsigns.reset_buffer),
+            "Reset unstaged buffer changes"
+        )
 
         map("n", "<leader>gb", gitsigns.blame_line, "Blame current line")
 

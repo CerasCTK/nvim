@@ -3,18 +3,13 @@ local compat = require("ceras.environment.compat")
 local M = {}
 
 local is_file_buffer = function(bufnr)
-    return vim.api.nvim_buf_is_valid(bufnr)
-        and vim.bo[bufnr].buftype == ""
-        and vim.api.nvim_buf_get_name(bufnr) ~= ""
+    return vim.api.nvim_buf_is_valid(bufnr) and vim.bo[bufnr].buftype == "" and vim.api.nvim_buf_get_name(bufnr) ~= ""
 end
 
 local can_start_cmd = function(config)
     if type(config.cmd) == "function" then return true end
 
-    if type(config.cmd) ~= "table"
-        or type(config.cmd[1]) ~= "string"
-        or config.cmd[1] == ""
-    then
+    if type(config.cmd) ~= "table" or type(config.cmd[1]) ~= "string" or config.cmd[1] == "" then
         vim.notify("Invalid command for " .. config.name, vim.log.levels.WARN, { title = "LSP" })
         return false
     end
@@ -32,13 +27,14 @@ local get_legacy_start_opts = function(bufnr, config)
         if config.workspace_required then return end
         if config.workspace_folders then return end
 
-        opts.reuse_client = opts.reuse_client or function(client, conf)
-            return client.name == conf.name
-                and not client.is_stopped()
-                and not client.config.root_dir
-                and not client.config.workspace_folders
-                and not next(client.workspace_folders or {})
-        end
+        opts.reuse_client = opts.reuse_client
+            or function(client, conf)
+                return client.name == conf.name
+                    and not client.is_stopped()
+                    and not client.config.root_dir
+                    and not client.config.workspace_folders
+                    and not next(client.workspace_folders or {})
+            end
     end
 
     return opts
@@ -56,11 +52,8 @@ local adapt_legacy_config = function(config)
     end
 
     if config.capabilities then
-        config.capabilities = vim.tbl_deep_extend(
-            "force",
-            vim.lsp.protocol.make_client_capabilities(),
-            config.capabilities
-        )
+        config.capabilities =
+            vim.tbl_deep_extend("force", vim.lsp.protocol.make_client_capabilities(), config.capabilities)
     end
 end
 
@@ -68,9 +61,7 @@ local start_legacy = function(bufnr, config, root_dir)
     if not vim.api.nvim_buf_is_loaded(bufnr) then return end
     if not is_file_buffer(bufnr) then return end
 
-    if config.filetypes
-        and not vim.tbl_contains(config.filetypes, vim.bo[bufnr].filetype)
-    then
+    if config.filetypes and not vim.tbl_contains(config.filetypes, vim.bo[bufnr].filetype) then
         return
     end
 
@@ -137,9 +128,12 @@ M.enable_legacy = function(name, overrides)
             local client_config = vim.deepcopy(config)
 
             if type(client_config.root_dir) == "function" then
-                client_config.root_dir(bufnr, vim.schedule_wrap(function(root_dir)
-                    start_legacy(bufnr, client_config, root_dir)
-                end))
+                client_config.root_dir(
+                    bufnr,
+                    vim.schedule_wrap(function(root_dir)
+                        start_legacy(bufnr, client_config, root_dir)
+                    end)
+                )
             else
                 start_legacy(bufnr, client_config, client_config.root_dir)
             end

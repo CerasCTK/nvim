@@ -20,7 +20,12 @@ if compat.has("0.12") then
             vim.bo[bufnr].buflisted = false
             vim.opt_local.foldenable = false
 
-            vim.keymap.set("n", "q", undotree.cancel, { buffer = bufnr, desc = "Cancel undo selection and close UndoTree" })
+            vim.keymap.set(
+                "n",
+                "q",
+                undotree.cancel,
+                { buffer = bufnr, desc = "Cancel undo selection and close UndoTree" }
+            )
             vim.keymap.set("n", "<cr>", undotree.confirm, { buffer = bufnr, desc = "Confirm undo selection" })
         end,
     })

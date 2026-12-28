@@ -146,9 +146,7 @@ require("lualine").setup({
                 cond = function()
                     local enc = vim.bo.fileencoding
 
-                    return vim.o.columns >= 100
-                    and enc ~= ""
-                    and enc ~= "utf-8"
+                    return vim.o.columns >= 100 and enc ~= "" and enc ~= "utf-8"
                 end,
             },
             {
@@ -159,8 +157,7 @@ require("lualine").setup({
                     mac = "CR",
                 },
                 cond = function()
-                    return vim.o.columns >= 100
-                    and vim.bo.buftype == ""
+                    return vim.o.columns >= 100 and vim.bo.buftype == ""
                 end,
             },
             {

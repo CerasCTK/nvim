@@ -73,10 +73,7 @@ local kind_icon = {
     end,
 }
 
-local rust_library = vim.api.nvim_get_runtime_file(
-    "target/release/*blink_cmp_fuzzy.{dll,so,dylib}",
-    false
-)[1]
+local rust_library = vim.api.nvim_get_runtime_file("target/release/*blink_cmp_fuzzy.{dll,so,dylib}", false)[1]
 
 blink.setup({
     fuzzy = {

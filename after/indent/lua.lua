@@ -20,9 +20,7 @@ _G.ceras_lua_indent = function()
 
     local is_condition_start = starts_with_if or starts_with_elseif
 
-    if is_condition_start
-        and amount == vim.fn.indent(previous) + vim.fn.shiftwidth()
-    then
+    if is_condition_start and amount == vim.fn.indent(previous) + vim.fn.shiftwidth() then
         return vim.fn.indent(previous)
     end
 
@@ -31,9 +29,7 @@ _G.ceras_lua_indent = function()
 
     local is_condition_continuation = starts_with_and or starts_with_or
 
-    if is_condition_continuation
-        and amount == vim.fn.indent(previous)
-    then
+    if is_condition_continuation and amount == vim.fn.indent(previous) then
         return math.max(0, amount - vim.fn.shiftwidth())
     end
 

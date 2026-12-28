@@ -49,8 +49,10 @@ M.get_adjacent_captured_nodes = function(bufnr, query_type, capture_name, is_for
                 -- An explicit exclusion takes precedence over other captures of the same node.
                 if capture_metadata["swap.exclude"] == "true" then
                     captured_nodes[node_id] = false
-                elseif captured_nodes[node_id] ~= false
-                    and not capture_metadata.range and not capture_metadata.offset
+                elseif
+                    captured_nodes[node_id] ~= false
+                    and not capture_metadata.range
+                    and not capture_metadata.offset
                 then
                     captured_nodes[node_id] = true
                 end
@@ -101,18 +103,16 @@ M.swap_nodes = function(bufnr, first_node, second_node)
     local first_start_row, first_start_col, first_end_row, first_end_col = first_node:range()
     local second_start_row, second_start_col, second_end_row, second_end_col = second_node:range()
 
-    if first_end_row > second_start_row
-        or (first_end_row == second_start_row and first_end_col > second_start_col)
-    then
+    if first_end_row > second_start_row or (first_end_row == second_start_row and first_end_col > second_start_col) then
         return false
     end
 
-    local first_text = vim.api.nvim_buf_get_text(bufnr,
-        first_start_row, first_start_col, first_end_row, first_end_col, {})
-    local second_text = vim.api.nvim_buf_get_text(bufnr,
-        second_start_row, second_start_col, second_end_row, second_end_col, {})
-    local separator_text = vim.api.nvim_buf_get_text(bufnr,
-        first_end_row, first_end_col, second_start_row, second_start_col, {})
+    local first_text =
+        vim.api.nvim_buf_get_text(bufnr, first_start_row, first_start_col, first_end_row, first_end_col, {})
+    local second_text =
+        vim.api.nvim_buf_get_text(bufnr, second_start_row, second_start_col, second_end_row, second_end_col, {})
+    local separator_text =
+        vim.api.nvim_buf_get_text(bufnr, first_end_row, first_end_col, second_start_row, second_start_col, {})
 
     local text_before_moved_first_node = table.concat(second_text, "\n") .. table.concat(separator_text, "\n")
     local replacement = text_before_moved_first_node .. table.concat(first_text, "\n")
@@ -130,14 +130,20 @@ M.swap_nodes = function(bufnr, first_node, second_node)
         moved_first_col = #lines_before_moved_first_node[line_count]
     end
 
-    vim.api.nvim_buf_set_text(bufnr,
-        first_start_row, first_start_col, second_end_row, second_end_col,
-        vim.split(replacement, "\n", { plain = true }))
+    vim.api.nvim_buf_set_text(
+        bufnr,
+        first_start_row,
+        first_start_col,
+        second_end_row,
+        second_end_col,
+        vim.split(replacement, "\n", { plain = true })
+    )
 
-    return true, {
-        first_node = { moved_first_row + 1, moved_first_col },
-        second_node = { first_start_row + 1, first_start_col },
-    }
+    return true,
+        {
+            first_node = { moved_first_row + 1, moved_first_col },
+            second_node = { first_start_row + 1, first_start_col },
+        }
 end
 
 return M

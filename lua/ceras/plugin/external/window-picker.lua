@@ -28,5 +28,5 @@ picker.setup({
 
     picker_config = {
         handle_mouse_click = true,
-    }
+    },
 })

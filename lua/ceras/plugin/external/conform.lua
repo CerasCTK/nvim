@@ -32,7 +32,7 @@ conform.setup({
         if need_format_on_save(bufnr) then
             return { timeout_ms = 1000 }
         end
-    end
+    end,
 })
 
 local format = function()

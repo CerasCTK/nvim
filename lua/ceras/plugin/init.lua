@@ -10,7 +10,11 @@ if color.background then
 end
 
 if mode ~= "native" and mode ~= "offline" and mode ~= "online" then
-    vim.notify("Invalid plugin mode: " .. tostring(mode) .. ". Falling back to native.", vim.log.levels.WARN, { title = "Plugins" })
+    vim.notify(
+        "Invalid plugin mode: " .. tostring(mode) .. ". Falling back to native.",
+        vim.log.levels.WARN,
+        { title = "Plugins" }
+    )
     mode = "native"
 end
 

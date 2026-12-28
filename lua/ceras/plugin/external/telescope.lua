@@ -61,7 +61,13 @@ if not pcall(telescope.load_extension, "fzf") then
 
             commands = {
                 {
-                    "cmake", "-S", ".", "-B", "build", "-G", "Ninja",
+                    "cmake",
+                    "-S",
+                    ".",
+                    "-B",
+                    "build",
+                    "-G",
+                    "Ninja",
                     "-DCMAKE_BUILD_TYPE=Release",
                     "-DCMAKE_C_COMPILER=" .. cc,
                 },

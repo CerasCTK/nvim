@@ -18,8 +18,10 @@ local setup_deps = function()
             local output = vim.fn.system({
                 "git",
                 "clone",
-                "--depth", "1",
-                "--branch", "v0.17.0",
+                "--depth",
+                "1",
+                "--branch",
+                "v0.17.0",
                 "https://github.com/nvim-mini/mini.deps",
                 manager_path,
             })
