@@ -58,10 +58,6 @@ local open_filtered_file = function(state)
 
     vim.cmd.stopinsert()
 
-    -- Register the selected file before NUI destroys the prompt buffer.
-    local bufnr = vim.fn.bufadd(node.path)
-    vim.bo[bufnr].buflisted = true
-
     vim.api.nvim_set_current_win(state.winid)
 
     -- Open the selected file without refreshing the tree.
@@ -133,21 +129,6 @@ require("neo-tree").setup({
                 command.execute({ action = "close" })
 
                 vim.api.nvim_win_set_cursor(0, cursor)
-            end,
-        },
-        {
-            event = "neo_tree_popup_buffer_enter",
-            handler = function() vim.w.popup_last_buf = vim.fn.bufnr("$") end,
-        },
-        {
-            event = "neo_tree_popup_buffer_leave",
-            handler = function()
-                local last = vim.w.popup_last_buf
-                if not last or vim.api.nvim_get_current_buf() <= last then return end
-                if vim.bo.buftype ~= "" or vim.bo.modified or vim.api.nvim_buf_get_name(0) ~= "" then return end
-
-                -- NUI wipes the prompt before closing its window.
-                vim.bo.bufhidden = "wipe"
             end,
         },
         {
