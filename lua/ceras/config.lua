@@ -160,6 +160,13 @@ local config = {
                 config = "neotree",
             },
 
+            -- Terminal
+            {
+                src = "https://github.com/akinsho/toggleterm.nvim",
+                version = "9a88eae817ef395952e08650b3283726786fb5fb",
+                config = "toggleterm",
+            },
+
             -- Winbar
             {
                 src = "https://github.com/Bekaboo/dropbar.nvim",
