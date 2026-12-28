@@ -127,6 +127,7 @@ local show_dashboard = function()
         callback = function()
             vim.b.miniindentscope_disable = true
 
+            vim.opt_local.statuscolumn = ""
             vim.wo.scrolloff, vim.wo.sidescrolloff = 0, 0
             for _, key in ipairs({
                 "h", "l", "<Left>", "<Right>", "<ScrollWheelUp>", "<ScrollWheelDown>", "<ScrollWheelLeft>",
