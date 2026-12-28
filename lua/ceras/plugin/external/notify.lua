@@ -4,6 +4,24 @@ local icons = require("ceras.core.icons")
 local stages = require("notify.stages.fade_in_slide_out")("top_down")
 local closing = {}
 
+local function max_width()
+    return math.max(1, math.min(60, vim.o.columns - 4))
+end
+
+local function max_height()
+    return math.max(3, math.floor(vim.o.lines * 0.4))
+end
+
+local function fit_message(win)
+    if not vim.api.nvim_win_is_valid(win) then return end
+
+    -- Replacements can reset both dimensions to the unwrapped buffer size.
+    local width = math.min(vim.api.nvim_win_get_width(win), max_width())
+    vim.api.nvim_win_set_width(win, width)
+    local height = vim.api.nvim_win_text_height(win, {}).all
+    vim.api.nvim_win_set_height(win, math.min(height, max_height()))
+end
+
 -- Keep vertical stacking, but fade out without shrinking the window.
 for index = 2, #stages do
     local stage = stages[index]
@@ -20,12 +38,8 @@ notify.setup({
     merge_duplicates = true,
     timeout = 2500,
     minimum_width = 32,
-    max_width = function()
-        return math.max(1, math.min(60, vim.o.columns - 4))
-    end,
-    max_height = function()
-        return math.max(3, math.floor(vim.o.lines * 0.4))
-    end,
+    max_width = max_width,
+    max_height = max_height,
     icons = {
         INFO = icons.diagnostic.info,
         WARN = icons.diagnostic.warn,
@@ -33,12 +47,29 @@ notify.setup({
     },
     on_open = function(win)
         vim.api.nvim_win_set_config(win, { zindex = 100 })
+        -- Soft wrapping preserves the original text and Noice highlight ranges.
+        vim.wo[win][0].wrap = true
+        vim.wo[win][0].linebreak = true
+        fit_message(win)
+
+        local buf = vim.api.nvim_win_get_buf(win)
+        local pending = false
+        vim.api.nvim_buf_attach(buf, false, {
+            on_lines = function()
+                if pending then return end
+                pending = true
+                vim.schedule(function()
+                    pending = false
+                    fit_message(win)
+                end)
+            end,
+        })
 
         vim.keymap.set("n", "q", function()
             -- nvim-notify pauses animation transitions while focused.
             vim.cmd.wincmd("p")
             closing[win] = true
-        end, { buffer = vim.api.nvim_win_get_buf(win), desc = "Dismiss notification" })
+        end, { buffer = buf, desc = "Dismiss notification" })
     end,
     on_close = function(win)
         closing[win] = nil
