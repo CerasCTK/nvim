@@ -1,5 +1,6 @@
 if vim.bo.indentexpr ~= "GetLuaIndent()" then return end
 
+-- selene: allow(global_usage)
 _G.ceras_lua_indent = function()
     local amount = vim.fn.GetLuaIndent()
     local current_line = vim.fn.getline(vim.v.lnum)

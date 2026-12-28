@@ -49,6 +49,7 @@ local swap_parameter = function(bufnr, is_forward)
 end
 
 local make_swap_repeatable = function(is_forward)
+    -- selene: allow(global_usage)
     _G.ceras_swap_parameter = function()
         swap_parameter(vim.api.nvim_get_current_buf(), is_forward)
     end

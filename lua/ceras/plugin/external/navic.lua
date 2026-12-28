@@ -9,6 +9,7 @@ navic.setup({
     lazy_update_context = true,
 })
 
+-- selene: allow(global_usage)
 _G.CerasNavicLocation = function()
     local buf = vim.api.nvim_get_current_buf()
 

@@ -26,6 +26,7 @@ local function initializer_indent(row, col)
     end
 end
 
+-- selene: allow(global_usage)
 _G.ceras_cpp_indent = function()
     local line = vim.v.lnum
     local previous = vim.fn.prevnonblank(line - 1)
