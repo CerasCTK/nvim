@@ -13,6 +13,7 @@ local config = {
     },
     editor = {
         smooth_scroll = true,
+        format_on_save = false,
     },
     workspace = {
         default_mode = "auto",
@@ -134,6 +135,13 @@ local config = {
                 src = "https://github.com/windwp/nvim-autopairs",
                 version = "master",
                 config = "autopairs",
+            },
+
+            -- Formatting
+            {
+                src = "https://github.com/stevearc/conform.nvim",
+                version = "d016443b1275c990cb7b278777e1129ee403191f",
+                config = "conform",
             },
 
             -- Command line and messages

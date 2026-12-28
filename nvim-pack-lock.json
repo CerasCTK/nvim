@@ -20,6 +20,11 @@
       "src": "https://github.com/CerasCTK/celour.nvim",
       "version": "'main'"
     },
+    "conform.nvim": {
+      "rev": "d016443b1275c990cb7b278777e1129ee403191f",
+      "src": "https://github.com/stevearc/conform.nvim",
+      "version": "'d016443b1275c990cb7b278777e1129ee403191f'"
+    },
     "dropbar.nvim": {
       "rev": "72807fded05b0222c8cf583802c8cf1e128e1e60",
       "src": "https://github.com/Bekaboo/dropbar.nvim",
