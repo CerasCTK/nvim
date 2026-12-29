@@ -136,6 +136,11 @@ local config = {
                 version = "master",
                 config = "autopairs",
             },
+            {
+                src = "https://github.com/windwp/nvim-ts-autotag",
+                version = "main",
+                config = "autotag",
+            },
 
             -- Formatting and linting
             {
