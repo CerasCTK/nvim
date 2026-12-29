@@ -233,6 +233,13 @@ local config = {
                 config = "bufferline",
             },
 
+            -- Workspace and sessions
+            {
+                src = "https://github.com/stevearc/resession.nvim",
+                version = "master",
+                config = "resession",
+            },
+
             -- Search and dashboard
             {
                 src = "https://github.com/nvim-telescope/telescope-fzf-native.nvim",

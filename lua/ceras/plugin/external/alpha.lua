@@ -14,23 +14,9 @@ local header = {
 }
 
 local restore_session = function()
-    local directory = vim.fs.joinpath(vim.fn.stdpath("state"), "sessions")
-    local sessions = vim.fn.globpath(directory, "*.vim", false, true)
-
-    if #sessions == 0 then
-        vim.notify("No sessions in " .. directory, vim.log.levels.INFO, { title = "Restore session" })
-        return
-    end
-
-    vim.ui.select(sessions, {
-        prompt = "Restore session",
-        format_item = function(path) return vim.fn.fnamemodify(path, ":t:r") end,
-    }, function(path)
-        if not path then return end
-
-        local ok, err = pcall(vim.cmd.source, vim.fn.fnameescape(path))
-        if not ok then vim.notify(tostring(err), vim.log.levels.ERROR, { title = "Restore session" }) end
-    end)
+    vim.api.nvim_exec_autocmds("User", {
+        pattern = "CerasSessionList",
+    })
 end
 
 local button = function(width, key, icon, label, compact, action)
