@@ -1,4 +1,6 @@
-require("grug-far").setup({
+local grug_far = require("grug-far")
+
+grug_far.setup({
     debounceMs = 250,
 })
 
@@ -7,7 +9,12 @@ vim.keymap.set({ "n", "x" }, "<leader>fr", ":GrugFar<cr>", {
     desc = "Find and replace in project",
 })
 
-vim.keymap.set("x", "<leader>fR", ":GrugFarWithin<cr>", {
+vim.keymap.set("x", "<leader>fR", function()
+    grug_far.open({
+        minSearchChars = 1,
+        visualSelectionUsage = "operate-within-range",
+    })
+end, {
     silent = true,
     desc = "Find and replace within selection",
 })
@@ -24,7 +31,8 @@ vim.keymap.set("n", "<leader>fR", function()
     local escaped_path = filename:gsub(" ", "\\ ")
     local last_line = vim.api.nvim_buf_line_count(0)
 
-    require("grug-far").open({
+    grug_far.open({
+        minSearchChars = 1,
         prefills = {
             paths = ("buffer-range=%s:1:0-%d:-1"):format(escaped_path, last_line),
         },
