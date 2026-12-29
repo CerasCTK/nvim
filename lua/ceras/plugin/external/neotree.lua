@@ -210,6 +210,15 @@ require("neo-tree").setup({
             leave_dirs_open = true,
         },
     },
+
+    buffers = {
+        window = {
+            mappings = {
+                ["bd"] = "none",
+                ["D"] = "buffer_delete",
+            },
+        },
+    },
 })
 
 local sources = {
