@@ -33,6 +33,14 @@ require("noice").setup({
     routes = {
         {
             filter = {
+                event = "lsp",
+                kind = "progress",
+                find = "Processing completion",
+            },
+            opts = { skip = true },
+        },
+        {
+            filter = {
                 event = "msg_show",
                 any = {
                     { find = "written$" },
