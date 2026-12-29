@@ -40,6 +40,11 @@
       "src": "https://github.com/lewis6991/gitsigns.nvim",
       "version": "'v1.0.2'"
     },
+    "grug-far.nvim": {
+      "rev": "2ae674a4e8decb5f5eee099d573fa551e8761f6b",
+      "src": "https://github.com/MagicDuck/grug-far.nvim",
+      "version": "'main'"
+    },
     "indent-blankline.nvim": {
       "rev": "241f445e6b6e71880a5c535d450e36d9e85c9f61",
       "src": "https://github.com/lukas-reineke/indent-blankline.nvim",

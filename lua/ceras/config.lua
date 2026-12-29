@@ -227,6 +227,11 @@ local config = {
                 config = "telescope",
             },
             {
+                src = "https://github.com/MagicDuck/grug-far.nvim",
+                version = compat.has("0.11") and "main" or "1.6.3",
+                config = "grug-far",
+            },
+            {
                 src = "https://github.com/folke/todo-comments.nvim",
                 version = "main",
                 config = "todo",
