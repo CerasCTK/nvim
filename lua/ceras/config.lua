@@ -142,6 +142,13 @@ local config = {
                 config = "autotag",
             },
 
+            -- Color highlighting
+            {
+                src = "https://github.com/catgoose/nvim-colorizer.lua",
+                version = "master",
+                config = "colorizer",
+            },
+
             -- Formatting and linting
             {
                 src = "https://github.com/stevearc/conform.nvim",
