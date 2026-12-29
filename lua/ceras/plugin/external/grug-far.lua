@@ -1,7 +1,25 @@
+local compat = require("ceras.environment.compat")
 local grug_far = require("grug-far")
 
 grug_far.setup({
     debounceMs = 250,
+    hooks = compat.has("0.11") and {
+        on_before_edit_file = function(finish, file)
+            if file.isBufferRange then
+                local buf = vim.fn.bufnr(file.path)
+                if buf == -1 or not vim.api.nvim_buf_is_loaded(buf) then
+                    return finish("error", "Source buffer is no longer loaded")
+                end
+
+                -- Start a separate undo block for each buffer edit.
+                vim.api.nvim_buf_call(buf, function()
+                    vim.cmd("let &l:undolevels = &l:undolevels")
+                end)
+            end
+
+            finish("success")
+        end,
+    } or nil,
 })
 
 vim.keymap.set({ "n", "x" }, "<leader>fr", ":GrugFar<cr>", {
