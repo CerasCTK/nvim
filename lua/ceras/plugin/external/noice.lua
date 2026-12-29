@@ -2,6 +2,9 @@ local icons = require("ceras.core.icons")
 local compat = require("ceras.environment.compat")
 
 require("noice").setup({
+    messages = {
+        view_search = false,
+    },
     cmdline = {
         format = {
             filter = { icon = icons.cmdline.shell },

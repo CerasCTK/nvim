@@ -90,6 +90,11 @@
       "src": "https://github.com/windwp/nvim-autopairs",
       "version": "'master'"
     },
+    "nvim-hlslens": {
+      "rev": "be2d7b2be01860b5445a007ff2bc72b29896db6b",
+      "src": "https://github.com/kevinhwang91/nvim-hlslens",
+      "version": "'main'"
+    },
     "nvim-lint": {
       "rev": "232133d6aac0863e839abd81260c37da4c03f051",
       "src": "https://github.com/mfussenegger/nvim-lint",

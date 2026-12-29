@@ -156,6 +156,11 @@ local config = {
                 config = "noice",
             },
             {
+                src = "https://github.com/kevinhwang91/nvim-hlslens",
+                version = "main",
+                config = "hlslens",
+            },
+            {
                 src = "https://github.com/nacro90/numb.nvim",
                 version = "master",
                 config = "numb",
