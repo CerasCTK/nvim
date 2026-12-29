@@ -36,6 +36,7 @@ require("noice").setup({
                 event = "msg_show",
                 any = {
                     { find = "written$" },
+                    { find = "formatted$" },
                     { find = "%d+L, %d+B" },
                     { find = "; after #%d+" },
                     { find = "; before #%d+" },

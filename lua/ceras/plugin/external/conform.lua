@@ -44,7 +44,16 @@ local format = function()
     -- Skip special buffers and Visual Block mode (Ctrl-V).
     if vim.bo.buftype ~= "" or vim.fn.mode() == "\22" then return end
 
-    conform.format({ async = true })
+    local filename = vim.fn.expand("%:~:.")
+    if filename == "" then filename = "[No Name]" end
+
+    conform.format({ async = true }, function(err, did_edit)
+        if err then return end
+
+        local status = did_edit and "formatted" or "already formatted"
+        local message = ('"%s" %s'):format(filename, status)
+        vim.api.nvim_echo({ { message } }, false, {})
+    end)
 end
 
 vim.api.nvim_create_user_command("Format", format, { desc = "Format buffer" })
