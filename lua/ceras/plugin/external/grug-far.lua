@@ -22,12 +22,12 @@ grug_far.setup({
     } or nil,
 })
 
-vim.keymap.set({ "n", "x" }, "<leader>fr", ":GrugFar<cr>", {
+vim.keymap.set({ "n", "x" }, "<leader>sr", ":GrugFar<cr>", {
     silent = true,
     desc = "Find and replace in project",
 })
 
-vim.keymap.set("x", "<leader>fR", function()
+vim.keymap.set("x", "<leader>sR", function()
     grug_far.open({
         minSearchChars = 1,
         visualSelectionUsage = "operate-within-range",
@@ -37,7 +37,7 @@ end, {
     desc = "Find and replace within selection",
 })
 
-vim.keymap.set("n", "<leader>fR", function()
+vim.keymap.set("n", "<leader>sR", function()
     local filename = vim.api.nvim_buf_get_name(0)
 
     if filename == "" or vim.bo.buftype ~= "" then
