@@ -1,6 +1,22 @@
 local hlslens = require("hlslens")
 
-hlslens.setup()
+hlslens.setup({
+    -- Keep search hints consistent with the directional mappings in keymap.lua.
+    override_lens = function(render, positions, nearest, index, offset)
+        local hint = ""
+        if offset ~= 0 then
+            local count = math.abs(offset)
+            local key = offset > 0 and "n" or "N"
+            hint = (count > 1 and tostring(count) or "") .. key .. " "
+        end
+
+        local label = nearest and ("%d/%d"):format(index, #positions) or tostring(index)
+        local group = nearest and "HlSearchLensNear" or "HlSearchLens"
+        local chunks = { { " " }, { "[" .. hint .. label .. "]", group } }
+        local row, col = unpack(positions[index])
+        render.setVirt(0, row - 1, col - 1, chunks, nearest)
+    end,
+})
 
 local start = "<cmd>lua require('hlslens').start()<cr>"
 
