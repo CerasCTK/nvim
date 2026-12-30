@@ -144,6 +144,11 @@ local config = {
                 config = "autopairs",
             },
             {
+                src = "https://github.com/nvim-mini/mini.surround",
+                version = "main",
+                config = "mini-surround",
+            },
+            {
                 src = "https://github.com/windwp/nvim-ts-autotag",
                 version = "main",
                 config = "autotag",
