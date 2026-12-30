@@ -8,6 +8,11 @@ local build_keymaps = function(specs)
     for key, spec in pairs(specs) do
         local callback = function()
             if #lsp.get_clients(0, spec.method) == 0 then
+                if key == "gd" then
+                    local count = vim.v.count > 0 and vim.v.count or ""
+                    return vim.cmd("normal! " .. count .. "gd")
+                end
+
                 vim.notify(
                     "No attached language server supports: " .. spec.desc,
                     vim.log.levels.WARN,

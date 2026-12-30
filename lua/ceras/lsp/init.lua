@@ -122,6 +122,9 @@ if config.lsp.document_highlight then
     )
 end
 
+keymap_specs["gd"] = keymap_specs["<leader>ld"]
+keymap_specs["<leader>r"] = keymap_specs["<leader>lr"]
+
 keymap.setup(keymap_specs)
 
 if has_nvim_012 then
