@@ -150,6 +150,11 @@
       "src": "https://github.com/nvim-lua/plenary.nvim",
       "version": "'master'"
     },
+    "render-markdown.nvim": {
+      "rev": "980585a14875971b375d7736e1ac35152834fce0",
+      "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim",
+      "version": "'main'"
+    },
     "resession.nvim": {
       "rev": "da1ae75c18a7ca833f3b09548c202dfd7f5bf4ac",
       "src": "https://github.com/stevearc/resession.nvim",

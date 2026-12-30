@@ -109,6 +109,13 @@ local config = {
                 config = "treesitter-context",
             },
 
+            -- Markdown preview
+            {
+                src = "https://github.com/MeanderingProgrammer/render-markdown.nvim",
+                version = "main",
+                config = "render-markdown",
+            },
+
             -- Indentation
             {
                 src = "https://github.com/lukas-reineke/indent-blankline.nvim",
