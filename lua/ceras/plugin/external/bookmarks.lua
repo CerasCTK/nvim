@@ -1,4 +1,5 @@
 local icons = require("ceras.core.icons")
+local navigation = require("ceras.core.navigation")
 local bookmarks = require("bookmarks")
 
 local state = vim.fn.stdpath("state")
@@ -30,6 +31,16 @@ end
 
 vim.keymap.set("n", "<leader>mm", bookmarks.bookmark_toggle, { desc = "Toggle bookmark" })
 vim.keymap.set("n", "<leader>ma", bookmarks.bookmark_ann, { desc = "Add or edit bookmark annotation" })
-vim.keymap.set("n", "<leader>mj", bookmarks.bookmark_next, { desc = "Next bookmark in buffer" })
-vim.keymap.set("n", "<leader>mk", bookmarks.bookmark_prev, { desc = "Previous bookmark in buffer" })
+vim.keymap.set(
+    "n",
+    "<leader>mj",
+    navigation.motion("<leader>mj", bookmarks.bookmark_next),
+    { desc = "Next bookmark in buffer" }
+)
+vim.keymap.set(
+    "n",
+    "<leader>mk",
+    navigation.motion("<leader>mk", bookmarks.bookmark_prev),
+    { desc = "Previous bookmark in buffer" }
+)
 vim.keymap.set("n", "<leader>fm", find_bookmarks, { desc = "Find bookmarks" })

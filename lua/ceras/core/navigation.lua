@@ -26,8 +26,8 @@ M.repeat_last = function()
     if last.win ~= vim.api.nvim_get_current_win() or last.buf ~= vim.api.nvim_get_current_buf() then return "|" end
     if vim.fn.maparg(last.key, "n", false, true).callback ~= last.callback then return "|" end
 
-    -- Replay the mapping outside textlock so expression mappings also work in diff windows.
-    return "<cmd>normal " .. last.key .. "<cr>"
+    -- Let Neovim resolve the original mapping, including leader keys.
+    return last.key
 end
 
 return M
