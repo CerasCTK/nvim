@@ -180,6 +180,11 @@ local config = {
 
             -- File and window navigation
             {
+                src = "https://codeberg.org/andyg/leap.nvim",
+                version = "main",
+                config = "leap",
+            },
+            {
                 src = "https://github.com/s1n7ax/nvim-window-picker",
                 version = "main",
                 config = "window-picker",

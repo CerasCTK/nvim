@@ -50,6 +50,11 @@
       "src": "https://github.com/lukas-reineke/indent-blankline.nvim",
       "version": "'master'"
     },
+    "leap.nvim": {
+      "rev": "dbf9da73d1c70716a674fe3aafd1afa51a11bd23",
+      "src": "https://codeberg.org/andyg/leap.nvim",
+      "version": "'main'"
+    },
     "lualine.nvim": {
       "rev": "221ce6b2d999187044529f49da6554a92f740a96",
       "src": "https://github.com/nvim-lualine/lualine.nvim",
