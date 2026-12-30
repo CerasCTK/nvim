@@ -258,6 +258,11 @@ local config = {
                 version = "main",
             },
             {
+                src = "https://github.com/tomasky/bookmarks.nvim",
+                version = "main",
+                config = "bookmarks",
+            },
+            {
                 src = "https://github.com/nvim-telescope/telescope.nvim",
                 version = "v0.2.2",
                 config = "telescope",

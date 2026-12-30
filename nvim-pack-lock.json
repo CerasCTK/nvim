@@ -10,6 +10,11 @@
       "src": "https://github.com/saghen/blink.cmp",
       "version": "'v1'"
     },
+    "bookmarks.nvim": {
+      "rev": "4231c84ca4cf2023480911249f5307906a91de73",
+      "src": "https://github.com/tomasky/bookmarks.nvim",
+      "version": "'main'"
+    },
     "bufferline.nvim": {
       "rev": "655133c3b4c3e5e05ec549b9f8cc2894ac6f51b3",
       "src": "https://github.com/akinsho/bufferline.nvim",

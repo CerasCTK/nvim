@@ -19,6 +19,16 @@ return {
         close = "󰅖",
         pinned = "󰐃",
     },
+    bookmark = {
+        add = "󰃀",
+        annotation = "󰏫",
+        keyword = {
+            todo = "󰄬",
+            warning = "",
+            fix = "",
+            note = "󰎞",
+        },
+    },
     fold = {
         open = "",
         closed = "",
