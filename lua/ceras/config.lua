@@ -108,6 +108,12 @@ local config = {
                 version = "master",
                 config = "treesitter-context",
             },
+            {
+                src = "https://github.com/JoosepAlviste/nvim-ts-context-commentstring",
+                version = "main",
+                enabled = not compat.has("0.11"),
+                config = "ts-context-commentstring",
+            },
 
             -- Markdown preview
             {
