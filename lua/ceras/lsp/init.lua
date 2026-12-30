@@ -1,3 +1,4 @@
+local navigation = require("ceras.core.navigation")
 local compat = require("ceras.environment.compat")
 local config = require("ceras.config")
 local lsp = require("ceras.core.lsp")
@@ -112,8 +113,13 @@ if config.lsp.document_highlight then
     local references = require("ceras.lsp.references")
 
     -- Word matches are available even before an LSP client attaches.
-    vim.keymap.set("n", "]r", references.next, { desc = "Next highlighted reference or word" })
-    vim.keymap.set("n", "[r", references.previous, { desc = "Previous highlighted reference or word" })
+    vim.keymap.set("n", "]r", navigation.motion("]r", references.next), { desc = "Next highlighted reference or word" })
+    vim.keymap.set(
+        "n",
+        "[r",
+        navigation.motion("[r", references.previous),
+        { desc = "Previous highlighted reference or word" }
+    )
 end
 
 keymap.setup(keymap_specs)

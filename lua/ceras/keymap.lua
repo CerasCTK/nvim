@@ -1,7 +1,10 @@
 local scroll = require("ceras.core.scroll")
 local fold = require("ceras.core.fold")
+local navigation = require("ceras.core.navigation")
 
 vim.g.mapleader = " "
+
+vim.keymap.set("n", "<bar>", navigation.repeat_last, { expr = true, desc = "Repeat last bracket motion" })
 
 vim.keymap.set("i", "jk", "<esc>", { desc = "Quick exit insert mode" })
 vim.keymap.set("x", "<c-j><c-k>", "<esc>", { desc = "Quick exit visual mode" })

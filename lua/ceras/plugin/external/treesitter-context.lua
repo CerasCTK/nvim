@@ -1,3 +1,4 @@
+local navigation = require("ceras.core.navigation")
 local buffer = require("ceras.core.buffer")
 local context = require("treesitter-context")
 
@@ -9,6 +10,11 @@ context.setup({
     end,
 })
 
-vim.keymap.set("n", "[u", function()
-    context.go_to_context(vim.v.count1)
-end, { desc = "Jump upward to context" })
+vim.keymap.set(
+    "n",
+    "[u",
+    navigation.motion("[u", function()
+        context.go_to_context(vim.v.count1)
+    end),
+    { desc = "Jump upward to context" }
+)

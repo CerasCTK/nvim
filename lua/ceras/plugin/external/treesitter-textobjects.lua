@@ -1,3 +1,4 @@
+local navigation = require("ceras.core.navigation")
 local treesitter = require("ceras.core.treesitter")
 
 require("nvim-treesitter-textobjects").setup({
@@ -117,13 +118,15 @@ local attach_keymaps = function(bufnr)
                         query_type
                     )
 
-                    set_keymaps(move_modes, key, function()
+                    local move = function()
                         if object.preserve_diff and vim.wo.diff then
                             return key
                         end
 
                         return command
-                    end, {
+                    end
+
+                    set_keymaps(move_modes, key, navigation.motion(key, move), {
                         expr = true,
                         desc = "Jump to the " .. motion.desc .. " " .. object.name,
                     })

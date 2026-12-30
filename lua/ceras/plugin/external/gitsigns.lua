@@ -1,5 +1,6 @@
 if vim.fn.executable("git") == 0 then return end
 
+local navigation = require("ceras.core.navigation")
 local icons = require("ceras.core.icons")
 local buffer = require("ceras.core.buffer")
 local gitsigns = require("gitsigns")
@@ -50,13 +51,23 @@ gitsigns.setup({
             end
         end
 
-        map("n", "]h", function()
-            gitsigns.nav_hunk("next")
-        end, "Next Git hunk")
+        map(
+            "n",
+            "]h",
+            navigation.motion("]h", function()
+                gitsigns.nav_hunk("next")
+            end),
+            "Next Git hunk"
+        )
 
-        map("n", "[h", function()
-            gitsigns.nav_hunk("prev")
-        end, "Previous Git hunk")
+        map(
+            "n",
+            "[h",
+            navigation.motion("[h", function()
+                gitsigns.nav_hunk("prev")
+            end),
+            "Previous Git hunk"
+        )
 
         map("n", "<leader>gp", gitsigns.preview_hunk, "Preview Git hunk")
 

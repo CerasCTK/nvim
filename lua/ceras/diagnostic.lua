@@ -1,3 +1,4 @@
+local navigation = require("ceras.core.navigation")
 local icons = require("ceras.core.icons")
 local diagnostic = vim.diagnostic
 
@@ -41,19 +42,19 @@ end
 
 local keymaps = {
     ["[e"] = {
-        action = jump(-1, diagnostic.severity.ERROR),
+        action = navigation.motion("[e", jump(-1, diagnostic.severity.ERROR)),
         desc = "Jump to previous error",
     },
     ["]e"] = {
-        action = jump(1, diagnostic.severity.ERROR),
+        action = navigation.motion("]e", jump(1, diagnostic.severity.ERROR)),
         desc = "Jump to next error",
     },
     ["[w"] = {
-        action = jump(-1, diagnostic.severity.WARN),
+        action = navigation.motion("[w", jump(-1, diagnostic.severity.WARN)),
         desc = "Jump to previous warning",
     },
     ["]w"] = {
-        action = jump(1, diagnostic.severity.WARN),
+        action = navigation.motion("]w", jump(1, diagnostic.severity.WARN)),
         desc = "Jump to next warning",
     },
     ["<leader>lq"] = {

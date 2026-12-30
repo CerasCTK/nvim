@@ -1,3 +1,4 @@
+local navigation = require("ceras.core.navigation")
 local icons = require("ceras.core.icons")
 local todo = require("todo-comments")
 
@@ -26,8 +27,8 @@ todo.setup({
     },
 })
 
-vim.keymap.set("n", "]x", todo.jump_next, { desc = "Next TODO comment" })
-vim.keymap.set("n", "[x", todo.jump_prev, { desc = "Previous TODO comment" })
+vim.keymap.set("n", "]x", navigation.motion("]x", todo.jump_next), { desc = "Next TODO comment" })
+vim.keymap.set("n", "[x", navigation.motion("[x", todo.jump_prev), { desc = "Previous TODO comment" })
 
 vim.keymap.set("n", "<leader>ft", function()
     if vim.fn.executable("rg") == 0 then
