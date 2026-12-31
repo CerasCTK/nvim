@@ -30,14 +30,10 @@ require("bufferline").setup({
     },
 })
 
-vim.keymap.set("n", "<tab>", "<cmd>BufferLineCycleNext<cr>", {
-    desc = "Next buffer",
-})
+vim.keymap.set("n", "<tab>", "<cmd>BufferLineCycleNext<cr>", { desc = "Next buffer" })
 
-vim.keymap.set("n", "<s-tab>", "<cmd>BufferLineCyclePrev<cr>", {
-    desc = "Previous buffer",
-})
+vim.keymap.set("n", "<s-tab>", "<cmd>BufferLineCyclePrev<cr>", { desc = "Previous buffer" })
 
-vim.keymap.set("n", "<leader>bp", "<cmd>BufferLineTogglePin<cr>", {
-    desc = "Toggle buffer pin",
-})
+vim.keymap.set("n", "<c-i>", "<c-i>", { desc = "Jump forward in the jump list" })
+
+vim.keymap.set("n", "<leader>bp", "<cmd>BufferLineTogglePin<cr>", { desc = "Toggle buffer pin" })
