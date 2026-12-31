@@ -71,6 +71,7 @@ gitsigns.setup({
         map_hunk("[H", "prev", "staged", "Previous staged Git hunk")
 
         map("n", "<leader>gp", gitsigns.preview_hunk, "Preview Git hunk")
+        map("n", "<leader>gi", gitsigns.preview_hunk_inline, "Preview Git hunk inline")
 
         map({ "o", "x" }, "ih", gitsigns.select_hunk, "Select Git hunk")
 
@@ -93,10 +94,17 @@ gitsigns.setup({
             "Reset unstaged buffer changes"
         )
 
-        map("n", "<leader>gb", gitsigns.blame_line, "Blame current line")
+        map("n", "<leader>gl", gitsigns.blame_line, "Blame current line")
+        map("n", "<leader>gL", gitsigns.blame, "Blame current file")
+
+        map("n", "<leader>gw", gitsigns.toggle_word_diff, "Toggle Git word diff")
 
         map("n", "<leader>gd", function()
             gitsigns.diffthis("HEAD", { vertical = true })
         end, "Diff buffer against HEAD")
+
+        map("n", "<leader>gD", function()
+            gitsigns.diffthis(nil, { vertical = true })
+        end, "Diff buffer against index")
     end,
 })

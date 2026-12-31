@@ -110,7 +110,7 @@ end
 vim.api.nvim_create_autocmd("FileType", {
     group = vim.api.nvim_create_augroup("FastCloseWindow", { clear = true }),
     desc = "Close special windows using 'q' key",
-    pattern = { "help", "man", "qf", "checkhealth" },
+    pattern = { "help", "man", "qf", "checkhealth", "gitsigns-blame" },
     callback = function(args)
         local bufnr = args.buf
         local buffer_options = vim.bo[bufnr]
