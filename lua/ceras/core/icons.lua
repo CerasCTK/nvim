@@ -13,6 +13,13 @@ return {
         info = "",
         hint = "",
     },
+    dap = {
+        breakpoint = "",
+        condition = "",
+        rejected = "",
+        logpoint = "",
+        stopped = "",
+    },
     buffer = {
         modified = "●",
         readonly = "",

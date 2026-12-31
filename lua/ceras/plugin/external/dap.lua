@@ -1,5 +1,12 @@
 local dap = require("dap")
 local widgets = require("dap.ui.widgets")
+local icons = require("ceras.core.icons").dap
+
+vim.fn.sign_define("DapBreakpoint", { text = icons.breakpoint })
+vim.fn.sign_define("DapBreakpointCondition", { text = icons.condition })
+vim.fn.sign_define("DapBreakpointRejected", { text = icons.rejected })
+vim.fn.sign_define("DapLogPoint", { text = icons.logpoint })
+vim.fn.sign_define("DapStopped", { text = icons.stopped })
 
 vim.cmd.runtime("dap/gdb.lua")
 
