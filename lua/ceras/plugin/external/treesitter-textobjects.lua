@@ -12,7 +12,7 @@ local select_modes = { "x", "o" }
 local objects = {
     { key = "f", name = "function", move_scope = "outer" },
     { key = "c", name = "class", move_scope = "outer", preserve_diff = true },
-    { key = "a", name = "parameter", move_scope = "inner" },
+    { key = "v", name = "parameter", move_scope = "inner" },
     { key = "k", name = "conditional", move_scope = "outer" },
     { key = "o", name = "loop", move_scope = "outer" },
 }
