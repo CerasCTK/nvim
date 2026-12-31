@@ -70,7 +70,6 @@ vim.keymap.set({ "n", "x" }, "k", function()
     return vim.v.count == 0 and "gk" or "k"
 end, { desc = "Move up by display line unless a count is given", expr = true })
 
-vim.keymap.set("x", "<leader>p", '"_dP', { desc = "Paste without yanking" })
 vim.keymap.set({ "n", "v" }, "<leader>d", '"_d', { desc = "Delete without yanking" })
 
 vim.keymap.set({ "n", "x", "o" }, "n", function()
