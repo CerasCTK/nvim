@@ -293,6 +293,15 @@ local config = {
                 version = "main",
                 config = "alpha",
             },
+
+            -- Debugging
+            {
+                src = "https://github.com/mfussenegger/nvim-dap",
+                version = compat.has("0.12") and "master"
+                    or compat.has("0.11") and "74445dd83b45d8bc1dec5692f14c7be007141ca6"
+                    or "bd3e14aa277aed6a5e73b65f4dd2ad193a4a79d1",
+                config = "dap",
+            },
         },
     },
     experimental = {
