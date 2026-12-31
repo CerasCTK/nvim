@@ -108,3 +108,20 @@ gitsigns.setup({
         end, "Diff buffer against index")
     end,
 })
+
+if vim._with and vim.fn.exists("+pumborder") == 1 then
+    vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("GitsignsBlameMenu", { clear = true }),
+        desc = "Configure the Gitsigns blame context menu",
+        pattern = "gitsigns-blame",
+        callback = vim.schedule_wrap(function(ev)
+            if not vim.api.nvim_buf_is_valid(ev.buf) then return end
+
+            vim.keymap.set("n", "<cr>", function()
+                vim._with({ go = { pumborder = "rounded", pumblend = 0 } }, function()
+                    vim.cmd.popup("]GitsignsBlame")
+                end)
+            end, { buffer = ev.buf, desc = "Open blame context menu" })
+        end),
+    })
+end
