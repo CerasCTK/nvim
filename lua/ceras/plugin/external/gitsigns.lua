@@ -14,6 +14,7 @@ gitsigns.setup({
         algorithm = "histogram",
         indent_heuristic = true,
     },
+    current_line_blame_opts = { delay = 500 },
     signs = {
         add = { text = icons.git.gutter },
         change = { text = icons.git.gutter },
@@ -93,6 +94,8 @@ gitsigns.setup({
             confirm_buffer("Discard all unstaged changes in this buffer?", gitsigns.reset_buffer),
             "Reset unstaged buffer changes"
         )
+
+        map("n", "<leader>tl", gitsigns.toggle_current_line_blame, "Toggle Git line blame")
 
         map("n", "<leader>gl", gitsigns.blame_line, "Blame current line")
         map("n", "<leader>gL", gitsigns.blame, "Blame current file")
