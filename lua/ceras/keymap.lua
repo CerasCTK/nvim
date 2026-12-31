@@ -1,3 +1,4 @@
+local compat = require("ceras.environment.compat")
 local scroll = require("ceras.core.scroll")
 local fold = require("ceras.core.fold")
 local navigation = require("ceras.core.navigation")
@@ -10,7 +11,13 @@ vim.keymap.set("i", "jk", "<esc>", { desc = "Quick exit insert mode" })
 vim.keymap.set("x", "<c-j><c-k>", "<esc>", { desc = "Quick exit visual mode" })
 
 vim.keymap.set("n", "<esc>", function()
-    return vim.fn.pumvisible() == 1 and "<esc>" or "<cmd>noh<cr>"
+    local clear = "<cmd>noh<cr>"
+
+    if compat.has("0.13") then
+        clear = clear .. '<cmd>call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)<cr>'
+    end
+
+    return vim.fn.pumvisible() == 1 and "<esc>" or clear
 end, { expr = true, desc = "Dismiss popup menu or clear search highlighting" })
 
 vim.keymap.set("i", "<C-Space>", function()
