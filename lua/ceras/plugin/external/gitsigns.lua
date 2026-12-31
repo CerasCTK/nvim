@@ -95,6 +95,10 @@ gitsigns.setup({
             "Reset unstaged buffer changes"
         )
 
+        map("n", "<leader>gq", function()
+            gitsigns.setqflist("all")
+        end, "List Git hunks in Quickfix")
+
         map("n", "<leader>tl", gitsigns.toggle_current_line_blame, "Toggle Git line blame")
 
         map("n", "<leader>gl", gitsigns.blame_line, "Blame current line")
