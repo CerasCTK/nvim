@@ -1,6 +1,8 @@
 local dap = require("dap")
 local widgets = require("dap.ui.widgets")
 
+vim.cmd.runtime("dap/gdb.lua")
+
 vim.api.nvim_create_autocmd("FileType", {
     pattern = "dap-float",
     desc = "Configure debug windows",
