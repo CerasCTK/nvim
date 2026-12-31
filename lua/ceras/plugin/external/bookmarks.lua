@@ -9,6 +9,7 @@ end
 
 bookmarks.setup({
     save_file = vim.fs.joinpath(state, "bookmarks.json"),
+    sign_priority = 20,
     signs = {
         add = { text = icons.bookmark.add },
         ann = { text = icons.bookmark.annotation },
