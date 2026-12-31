@@ -8,6 +8,12 @@ local gitsigns = require("gitsigns")
 local MAX_FILE_LENGTH = 20000
 
 gitsigns.setup({
+    diff_opts = {
+        internal = true,
+        linematch = 60,
+        algorithm = "histogram",
+        indent_heuristic = true,
+    },
     signs = {
         add = { text = icons.git.gutter },
         change = { text = icons.git.gutter },
@@ -40,6 +46,14 @@ gitsigns.setup({
             })
         end
 
+        local map_hunk = function(key, direction, target, desc)
+            local move = navigation.motion(key, function()
+                gitsigns.nav_hunk(direction, { target = target })
+            end)
+
+            map("n", key, move, desc)
+        end
+
         local confirm_buffer = function(prompt, action)
             return function()
                 local file = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(bufnr), ":~:.")
@@ -51,23 +65,10 @@ gitsigns.setup({
             end
         end
 
-        map(
-            "n",
-            "]h",
-            navigation.motion("]h", function()
-                gitsigns.nav_hunk("next")
-            end),
-            "Next Git hunk"
-        )
-
-        map(
-            "n",
-            "[h",
-            navigation.motion("[h", function()
-                gitsigns.nav_hunk("prev")
-            end),
-            "Previous Git hunk"
-        )
+        map_hunk("]h", "next", "unstaged", "Next unstaged Git hunk")
+        map_hunk("[h", "prev", "unstaged", "Previous unstaged Git hunk")
+        map_hunk("]H", "next", "staged", "Next staged Git hunk")
+        map_hunk("[H", "prev", "staged", "Previous staged Git hunk")
 
         map("n", "<leader>gp", gitsigns.preview_hunk, "Preview Git hunk")
 
