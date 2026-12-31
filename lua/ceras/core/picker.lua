@@ -1,3 +1,5 @@
+local compat = require("ceras.environment.compat")
+
 local M = {}
 
 local file_command = function()
@@ -31,7 +33,7 @@ local function show_lsp_results(list)
         }
 
         vim.lsp.util.show_document({
-            uri = vim.uri_from_fname(item.filename),
+            uri = compat.uri_from_fname(item.filename),
             range = { start = position, ["end"] = position },
         }, encoding, { focus = true })
     end

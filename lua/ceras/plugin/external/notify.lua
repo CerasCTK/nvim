@@ -1,4 +1,5 @@
 local notify = require("notify") --[[@as notify]]
+local compat = require("ceras.environment.compat")
 local icons = require("ceras.core.icons")
 
 local stages = require("notify.stages.fade_in_slide_out")("top_down")
@@ -17,9 +18,10 @@ local function fit_message(win)
 
     -- Replacements can reset both dimensions to the unwrapped buffer size.
     local width = math.min(vim.api.nvim_win_get_width(win), max_width())
-    vim.api.nvim_win_set_width(win, width)
+    compat.set_win_size(win, width)
+
     local height = vim.api.nvim_win_text_height(win, {}).all
-    vim.api.nvim_win_set_height(win, math.min(height, max_height()))
+    compat.set_win_size(win, nil, math.min(height, max_height()))
 end
 
 -- Keep vertical stacking, but fade out without shrinking the window.

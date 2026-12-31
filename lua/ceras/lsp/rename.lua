@@ -1,4 +1,5 @@
-local has_nvim_011 = require("ceras.environment.compat").has("0.11")
+local compat = require("ceras.environment.compat")
+local has_nvim_011 = compat.has("0.11")
 
 local M = {}
 
@@ -28,10 +29,10 @@ local matches_filter = function(filter, path, current_path)
 end
 
 local for_each_client = function(data, operation, callback)
-    local old_uri = vim.uri_from_fname(data.source)
+    local old_uri = compat.uri_from_fname(data.source)
     local params = {
         files = {
-            { oldUri = old_uri, newUri = vim.uri_from_fname(data.destination) },
+            { oldUri = old_uri, newUri = compat.uri_from_fname(data.destination) },
         },
     }
 
