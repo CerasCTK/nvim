@@ -1,3 +1,10 @@
 {
-    "runtime.version": "Lua 5.1"
+    "runtime.version": "Lua 5.1",
+    "runtime.pathStrict": true,
+    "runtime.path": [
+        "?.lua",
+        "?/init.lua",
+        "lua/?.lua",
+        "lua/?/init.lua"
+    ]
 }
