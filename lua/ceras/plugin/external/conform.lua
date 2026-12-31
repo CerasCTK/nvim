@@ -58,7 +58,7 @@ end
 
 vim.api.nvim_create_user_command("Format", format, { desc = "Format buffer" })
 
-vim.keymap.set({ "n", "x" }, "<leader>cf", format, { desc = "Format buffer or selection" })
+vim.keymap.set({ "n", "x" }, "<a-f>", format, { desc = "Format buffer or selection" })
 
 vim.keymap.set("n", "<leader>tf", function()
     vim.b.format_on_save = not need_format_on_save(0)
