@@ -1,5 +1,6 @@
 local icons = require("ceras.core.icons")
 local telescope = require("telescope")
+local actions = require("telescope.actions")
 
 local PREVIEW_LIMIT_MIB = 1
 local NON_BREAKING_SPACE = vim.fn.nr2char(0x00A0)
@@ -17,6 +18,16 @@ telescope.setup({
             },
         },
         preview = { filesize_limit = PREVIEW_LIMIT_MIB },
+        mappings = {
+            i = {
+                ["<c-j>"] = actions.move_selection_next,
+                ["<c-k>"] = actions.move_selection_previous,
+                ["<c-n>"] = actions.cycle_history_next,
+                ["<c-p>"] = actions.cycle_history_prev,
+                ["<c-b>"] = actions.preview_scrolling_left,
+                ["<c-f>"] = actions.preview_scrolling_right,
+            },
+        },
     },
 })
 
@@ -27,6 +38,17 @@ local map = function(key, name, desc)
         pick(name)
     end, { desc = desc })
 end
+
+map("ff", "find_files", "Find workspace files")
+map("fF", "all_files", "Find workspace files including ignored files")
+map("fg", "live_grep", "Search workspace text")
+map("fw", "grep_string", "Find word under cursor in workspace")
+map("fb", "buffers", "Find open buffers")
+map("fr", "oldfiles", "Find recent files")
+map("fh", "help_tags", "Find help tags")
+map("fd", "diagnostics", "Find diagnostics in open buffers")
+map("fk", "keymaps", "Find keymaps")
+map("/", "current_buffer_fuzzy_find", "Search current buffer")
 
 -- Keep the Lua sorters until the native library is available.
 if not pcall(telescope.load_extension, "fzf") then
@@ -107,14 +129,3 @@ if not pcall(telescope.load_extension, "fzf") then
         )
     end, { desc = "Build the native Telescope sorter" })
 end
-
-map("ff", "find_files", "Find workspace files")
-map("fF", "all_files", "Find workspace files including ignored files")
-map("fg", "live_grep", "Search workspace text")
-map("fw", "grep_string", "Find word under cursor in workspace")
-map("fb", "buffers", "Find open buffers")
-map("fr", "oldfiles", "Find recent files")
-map("fh", "help_tags", "Find help tags")
-map("fd", "diagnostics", "Find diagnostics in open buffers")
-map("fk", "keymaps", "Find keymaps")
-map("/", "current_buffer_fuzzy_find", "Search current buffer")
