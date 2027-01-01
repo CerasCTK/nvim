@@ -1,5 +1,9 @@
 -- Indent lambda bodies inside calls. J1 would also change C++ labels and declarations.
-vim.opt_local.cinoptions:append("j1")
+vim.opt_local.cinoptions:append({
+    "j1", -- Indent lambda bodies inside function calls
+    "(s", -- Indent unclosed parentheses by one shiftwidth
+    "m1", -- Align closing parentheses with the opening line
+})
 vim.b.undo_indent = (vim.b.undo_indent or "setlocal cindent<") .. " | setlocal cinoptions<"
 
 if vim.bo.indentexpr ~= "" or vim.bo.buftype ~= "" then return end
