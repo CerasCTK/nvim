@@ -21,7 +21,7 @@
       "version": "'main'"
     },
     "celour.nvim": {
-      "rev": "d09565fca773e4f580336b8bcf8fd115fe5aa619",
+      "rev": "8ac86b0ba34e3dd161b2776ac2c405fe0c305dea",
       "src": "https://github.com/CerasCTK/celour.nvim",
       "version": "'main'"
     },
